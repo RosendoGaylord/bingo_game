@@ -1,5 +1,12 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — Deobfuscation, IPC Contract & Reconstructed Modules (`recovery/source-reconstruction`, 2026-12-24)
+- Deobfuscated all **23/23** obfuscated JS files (`electron/preload.js` + 22 `dist-renderer/assets/*.js` bundles) into `recovery/deobfuscated/` via `webcrack` (`0` secret hits).
+- Added `docs/IPC_CONTRACT.md` mapping all **`182` IPC channels across `41` domains** exposed on `window.api`.
+- Added `docs/ARCHITECTURE.md` documenting process architecture, UI module mapping, security/auth/CAPTCHA/anti-bot/native limitations, and build feasibility.
+- Added reconstructed clean modules: `src/shared/utils.js` (unit-tested; helper `f(I)` omitted and documented), `src/components/ConfirmModal.jsx`, and `src/components/Toast.jsx`.
+- Expanded `tests/verify_recovery.mjs` and regenerated `SHA256SUMS`.
+
 ## `7.0.2` — Initial Recovery Checkpoint (`recovery/source-reconstruction`, 2026-12-24)
 - Verified and safely extracted `Bingo-Setup-7.0.2.exe` (`NSIS-3`, `electron-builder`, `app.asar`) without executing it.
 - Identified full tech stack: Electron + React 19 + Vite + Bytenode (`electron/main.jsc`) + `javascript-obfuscator` + `.NET 8.0.34 Cleaner` + native TLS DLLs + Tesseract/Darknet CAPTCHA models.

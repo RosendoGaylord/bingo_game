@@ -5,6 +5,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+import * as utils from '../src/shared/utils.js';
+
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -105,6 +107,58 @@ test('recovered HTML entrypoints and CSS assets exist', () => {
   const elHtml = fs.readdirSync(path.join(ROOT, 'electron')).filter((f) => f.endsWith('.html'));
   assert.equal(elHtml.length, 5);
   assert.ok(fs.existsSync(path.join(ROOT, 'electron', 'templates', 'ticket-template.html')));
+});
+
+test('deobfuscated bundles (23 files) exist under recovery/deobfuscated/', () => {
+  assert.ok(fs.existsSync(path.join(ROOT, 'recovery', 'deobfuscated', 'electron', 'preload.js')));
+  const assetDir = path.join(ROOT, 'recovery', 'deobfuscated', 'dist-renderer', 'assets');
+  const assets = fs.readdirSync(assetDir).filter((f) => f.endsWith('.js'));
+  assert.equal(assets.length, 22, `Expected 22 deobfuscated renderer bundles, got ${assets.length}`);
+  console.log(`  deobfuscated=1 preload + ${assets.length} renderer bundles`);
+});
+
+test('docs and reconstructed components exist', () => {
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'IPC_CONTRACT.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'ARCHITECTURE.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'src', 'shared', 'utils.js')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'src', 'components', 'ConfirmModal.jsx')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'src', 'components', 'Toast.jsx')));
+});
+
+test('reconstructed src/shared/utils.js helpers work correctly', () => {
+  assert.match(utils.todayISO(), /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(utils.tomorrowISO(), /^\d{4}-\d{2}-\d{2}$/);
+  assert.notEqual(utils.todayISO(), utils.tomorrowISO());
+
+  assert.equal(utils.isoToDMY('2026-12-24'), '24-12-2026');
+  assert.equal(utils.isoToDMY(''), '');
+  assert.equal(utils.dmyToISO('24-12-2026'), '2026-12-24');
+  assert.equal(utils.dmyToISO('2026-12-24'), '2026-12-24');
+  assert.equal(utils.dmyToISO('invalid'), '');
+
+  assert.equal(utils.parseTrainNumber('12951 - Mumbai Rajdhani'), '12951');
+  assert.equal(utils.parseTrainNumber('0123'), '0123');
+  assert.equal(utils.parseTrainNumber('  foo  '), 'foo');
+  assert.equal(utils.parseTrainNumber(''), null);
+
+  assert.equal(utils.classLabel('3A'), 'AC 3 Tier (3A)');
+  assert.equal(utils.classLabel('ZZ'), 'ZZ');
+  assert.equal(utils.classLabel(''), '');
+  assert.equal(utils.quotaLabel('TQ'), 'TATKAL');
+  assert.equal(utils.quotaLabel('XX'), 'XX');
+  assert.equal(utils.quotaLabel(''), '');
+
+  assert.equal(utils.normalizeBrandKey('  IRCTC iPay  '), 'IPAY');
+  assert.equal(utils.normalizeBrandKey('hdfc bank'), 'HDFC-BANK');
+
+  const wm = utils.buildWatermarkDataUrl('TEST <A&B>');
+  assert.ok(wm.startsWith('url("data:image/svg+xml,'));
+  assert.ok(!decodeURIComponent(wm).includes('<A&B>'));
+
+  const ist = utils.formatIstTimestamp(1700000000);
+  assert.ok(ist.endsWith('IST'), `Expected IST suffix, got ${ist}`);
+  assert.equal(utils.formatIstTimestamp(0), '');
+  assert.equal(utils.formatIstTimestamp('nope'), '');
 });
 
 test('SHA256SUMS matches all committed recovery files', () => {

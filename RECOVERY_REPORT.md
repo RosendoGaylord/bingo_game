@@ -31,13 +31,15 @@
 | `dist-renderer/*.html`, `*.css`, fonts, images | **Recovered (Exact)** | 42+ files | Static frontend markup, styling, and media |
 | `assets/fonts/*`, `assets/img/*`, `assets/railone/*` | **Recovered (Exact)** | 11 files (`~2.9 MB`) | Includes `OFL-inter.txt` & `OFL-rajdhani.txt` |
 | `data/stations.json`, `data/trains.json` | **Recovered (Exact)** | 2 files (`~3.0 MB`) | Valid JSON datasets |
-| `electron/preload.js` | **Obfuscated Artifact** | `32,767` B | `javascript-obfuscator` (RC4 string-array rotation); saved under `recovery/obfuscated/` |
-| `dist-renderer/assets/*.js` | **Obfuscated Artifact** | 23 files (`~1.2 MB`) | Vite React 19 bundles; 20 of 23 are `javascript-obfuscator` protected; saved under `recovery/obfuscated/` |
+| `electron/preload.js` | **Deobfuscated (Readable JS)** | `32,767 -> 16,277` B | Deobfuscated cleanly via `webcrack` into `recovery/deobfuscated/electron/preload.js`; `182` IPC channels mapped in `docs/IPC_CONTRACT.md` |
+| `dist-renderer/assets/*.js` | **Deobfuscated (Readable JS/JSX)** | 22 of 23 bundles | Deobfuscated cleanly via `webcrack` into `recovery/deobfuscated/dist-renderer/assets/`; `jsx-runtime-Dt23C2TC.js` skipped (React 19 runtime) |
+| `src/shared/utils.js`, `src/components/{ConfirmModal,Toast}.jsx` | **Reconstructed (Clean ESM/JSX)** | 3 files | Reconstructed from deobfuscated bundles; `utils.js` unit-tested (helper `f(I)` intentionally omitted — see `KNOWN_ISSUES.md`) |
+| `docs/ARCHITECTURE.md`, `docs/IPC_CONTRACT.md` | **Documented** | 2 files | Process architecture, page/bundle table, security/native limitations, and full `182`-channel IPC contract |
 | `electron/main.jsc` | **Unrecoverable to Source** | `12,972,608` B | Compiled Bytenode V8 bytecode (`magic: 3a06dec0`); excluded from Git; hash recorded in `recovery/inventory/ALL_FILES_SHA256.txt` |
 | `assets/tls/tls-client-windows-*.dll` | **Binary Only (Excluded)** | 3 DLLs (`~74 MB`) | Native Windows DLLs; hashes recorded in inventory |
 | `captcha/models/*` | **Binary/Model Only (Excluded)** | 4 files (`~29 MB`) | `eng.traineddata`, `recognition.{cfg,names,weights}`; hashes recorded in inventory |
 | `.NET 8.0.34 Cleaner` runtime | **Binary Only (Excluded)** | runtime bundle | Preserved in original `v7.0.2` installer |
 
 ## 4. Secret / Credential Scan
-- Scanned all extracted text files (`js`, `mjs`, `cjs`, `json`, `html`, `css`, `yml`, `txt`, `svg`, `cfg`, `names`) for OpenAI, Anthropic, Google, GitHub, AWS keys, and PEM private keys.
+- Scanned all extracted text files (`js`, `mjs`, `cjs`, `json`, `html`, `css`, `yml`, `txt`, `svg`, `cfg`, `names`) and all 23 deobfuscated JS files for OpenAI, Anthropic, Google, GitHub, AWS keys, and PEM private keys.
 - **Result**: **`0` secret hits**.
