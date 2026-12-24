@@ -19,8 +19,8 @@ Recovery branch (`recovery/source-reconstruction`) for **`Bingo-Setup-7.0.2.exe`
 - `assets/` — Fonts (with OFL licenses), logo, guide image, SVG QR, `railone-icon.webp`, `tls/*.dll`, and `cleaner/` (`.NET 8.0.34`)
 - `captcha/models/` — Tesseract `eng.traineddata` and Darknet `recognition.{cfg,names,weights}`
 - `data/` — `stations.json` (`2.92 MB`), `trains.json` (`103 KB`)
-- `src/` — Clean reconstructed modules (`src/shared/utils.js`, `src/components/ConfirmModal.jsx`, `src/components/Toast.jsx`)
-- `docs/` — `ARCHITECTURE.md` and `IPC_CONTRACT.md` (`182` IPC channels across `41` domains, including `license:*`, `vault:*`, `tokens:*`, `freecharge:*`)
+- `src/` — Clean reconstructed modules (`src/shared/{utils,community}.js`, `src/components/{BookedCard,ConfirmModal,Toast}.jsx`, `src/pages/{HistoryPage,LicensePage,PnrPage,PremiumPassPage}.jsx`)
+- `docs/` — `COMPLETE_INVENTORY.md`, `ARCHITECTURE.md`, and `IPC_CONTRACT.md` (`182` IPC channels across `41` domains, including `license:*`, `vault:*`, `tokens:*`, `freecharge:*`)
 - `recovery/metadata/` — `app-update.yml`, `Cleaner.deps.json`, `Cleaner.runtimeconfig.json`
 - `recovery/obfuscated/` — Original obfuscated `electron/preload.js` and `dist-renderer/assets/*.js` preserved for reference
 - `recovery/deobfuscated/` — Deobfuscated readable JS/JSX outputs (`23/23` files: `preload.js` + 22 renderer bundles)

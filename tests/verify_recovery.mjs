@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import * as utils from '../src/shared/utils.js';
+import { COMMUNITY_LINKS } from '../src/shared/community.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -120,9 +121,23 @@ test('deobfuscated bundles (23 files) exist under recovery/deobfuscated/', () =>
 test('docs and reconstructed components exist', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'IPC_CONTRACT.md')));
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'ARCHITECTURE.md')));
-  assert.ok(fs.existsSync(path.join(ROOT, 'src', 'shared', 'utils.js')));
-  assert.ok(fs.existsSync(path.join(ROOT, 'src', 'components', 'ConfirmModal.jsx')));
-  assert.ok(fs.existsSync(path.join(ROOT, 'src', 'components', 'Toast.jsx')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'COMPLETE_INVENTORY.md')));
+  const srcFiles = [
+    'src/shared/utils.js',
+    'src/shared/community.js',
+    'src/components/BookedCard.jsx',
+    'src/components/ConfirmModal.jsx',
+    'src/components/Toast.jsx',
+    'src/pages/HistoryPage.jsx',
+    'src/pages/LicensePage.jsx',
+    'src/pages/PnrPage.jsx',
+    'src/pages/PremiumPassPage.jsx',
+  ];
+  for (const rel of srcFiles) {
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing reconstructed module: ${rel}`);
+  }
+  assert.equal(COMMUNITY_LINKS.length, 4);
+  console.log(`  reconstructed_src=${srcFiles.length} modules, community_links=${COMMUNITY_LINKS.length}`);
 });
 
 test('reconstructed src/shared/utils.js helpers work correctly', () => {

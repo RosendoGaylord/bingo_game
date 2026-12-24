@@ -1,5 +1,11 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — Complete Inventory & Additional Reconstructed Modules (`recovery/source-reconstruction`, 2026-12-24)
+- Added `docs/COMPLETE_INVENTORY.md` cataloging every original module, binary, asset, npm/`.NET` dependency, IPC domain (41 domains / 182 channels), and unresolved startup/runtime impact.
+- Reconstructed 6 additional modules under `src/` from `recovery/deobfuscated/`: `src/shared/community.js`, `src/components/BookedCard.jsx`, `src/pages/HistoryPage.jsx`, `src/pages/LicensePage.jsx`, `src/pages/PnrPage.jsx`, `src/pages/PremiumPassPage.jsx`.
+- Preserved `utils-BuJuS_Iz.js` clock-offset helper `f(I)` untouched in `recovery/deobfuscated/` and documented its omission from `src/` explicitly in `docs/COMPLETE_INVENTORY.md` and `KNOWN_ISSUES.md`.
+- Expanded `tests/verify_recovery.mjs` and regenerated `SHA256SUMS`.
+
 ## `7.0.2` — Add Binary Assets: TLS DLLs, CAPTCHA Models & `.NET 8.0.34 Cleaner` (`recovery/source-reconstruction`, 2026-12-24)
 - Added `assets/tls/tls-client-windows-{32,64,64-1.16.0}.dll` (3 files, ~74 MB), verified against `recovery/inventory/ALL_FILES_SHA256.txt`.
 - Added `captcha/models/{eng.traineddata,recognition.cfg,recognition.names,recognition.weights}` (4 files, ~29 MB), verified against `ALL_FILES_SHA256.txt`.

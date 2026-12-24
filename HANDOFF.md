@@ -17,8 +17,9 @@
   - **23/23** obfuscated JS files deobfuscated cleanly via `webcrack` into `recovery/deobfuscated/` (`electron/preload.js` + 22 `dist-renderer/assets/*.js`, JSX intact, `0` secret hits; `jsx-runtime-Dt23C2TC.js` skipped as standard React 19 runtime)
   - **`docs/IPC_CONTRACT.md`**: Mapped all **`182` IPC channels across `41` domains** exposed on `window.api` from deobfuscated `electron/preload.js`
   - **`docs/ARCHITECTURE.md`**: Process architecture, UI page/bundle mapping, security/auth/CAPTCHA/anti-bot/native limitations, and build feasibility assessment
-  - **`src/shared/utils.js`**: Clean reconstructed ESM helper module (unit-tested; clock-offset helper `f(I)` intentionally omitted and documented in `KNOWN_ISSUES.md`)
-  - **`src/components/ConfirmModal.jsx`** & **`src/components/Toast.jsx`**: Clean reconstructed React components
+  - **`docs/COMPLETE_INVENTORY.md`**: Full inventory of every original module, binary, asset, dependency, IPC domain, and unresolved startup/runtime impact
+  - **Reconstructed `src/` modules (`9` files)**: `src/shared/{utils,community}.js`, `src/components/{BookedCard,ConfirmModal,Toast}.jsx`, `src/pages/{HistoryPage,LicensePage,PnrPage,PremiumPassPage}.jsx` (clock-offset helper `f(I)` intentionally omitted from `src/` and preserved untouched in `recovery/deobfuscated/dist-renderer/assets/utils-BuJuS_Iz.js`)
+  - **Included binary assets**: `assets/tls/*.dll` (3 files, ~72 MiB), `captcha/models/*` (4 files, ~28 MiB), `assets/cleaner/` (`.NET 8.0.34 Cleaner`, 200 files, ~267 MiB)
   - Automated verification suite `tests/verify_recovery.mjs` + `.github/workflows/verify-recovery.yml` + `SHA256SUMS`
 
 ## Push Status
