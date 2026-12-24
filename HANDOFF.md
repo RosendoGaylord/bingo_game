@@ -21,10 +21,11 @@
   - **`src/components/ConfirmModal.jsx`** & **`src/components/Toast.jsx`**: Clean reconstructed React components
   - Automated verification suite `tests/verify_recovery.mjs` + `.github/workflows/verify-recovery.yml` + `SHA256SUMS`
 
-## Pending Push Note
-- `RosendoGaylord/bingo_game` has been attached to the current project, **but** the running VM's scoped GitHub token predates that attachment (`git push` returns HTTP `403`). Start a fresh conversation inside this project (or reconnect GitHub) so the new VM token includes `RosendoGaylord/bingo_game`, then push `recovery/source-reconstruction` (preserving commit `0e2bbfb`) and run `.github/workflows/verify-recovery.yml`.
+## Push Status
+- `RosendoGaylord/bingo_game` is attached to the project (`PUBLIC`, visibility unchanged, release `v7.0.2` untouched).
+- Branch `recovery/source-reconstruction` is pushed to `origin` (preserving base commit `0e2bbfb` and deobfuscation commit `dfeb922`).
 
 ## Recommended Next Steps
-1. **Push `recovery/source-reconstruction`** from a session whose scoped GitHub token includes `RosendoGaylord/bingo_game`, and verify `.github/workflows/verify-recovery.yml` runs green.
+1. **Confirm `.github/workflows/verify-recovery.yml`** passes green on `recovery/source-reconstruction`.
 2. **Continue clean-room component reconstruction** under `src/` from `recovery/deobfuscated/dist-renderer/assets/*.js` (starting with ordinary UI/local-data components such as `BookedCard`, `BrowserIcons`, `history`, `news`, `transfer`).
 3. **Decide on Main Process Strategy**: Because `electron/main.jsc` is compiled Bytenode V8 bytecode (`12.97 MB`), exact byte-for-byte source rebuild of `Bingo.exe` is not feasible from this installer alone. Choose between an independent clean-room Electron main-process reimplementation matching `docs/IPC_CONTRACT.md`, or keeping `v7.0.2` as the binary baseline.
