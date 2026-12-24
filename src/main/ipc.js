@@ -40,14 +40,20 @@ function registerAllIpcHandlers({
   }
 
   // ---- 1. App lifecycle & utilities ----
-  handle('app:info', () => ({
-    name: app && typeof app.getName === 'function' ? app.getName() : 'bingo-train-booker',
-    version: app && typeof app.getVersion === 'function' ? app.getVersion() : '7.0.2',
-    shellMode: 'reconstructed-incomplete-shell',
-    sqliteAvailable: Boolean(storage?.sqliteStatus?.available),
-    platform: process.platform,
-    arch: process.arch,
-  }));
+  handle('app:info', () => {
+    const version = app && typeof app.getVersion === 'function' ? app.getVersion() : '7.0.2';
+    return {
+      name: app && typeof app.getName === 'function' ? app.getName() : 'bingo-train-booker',
+      version,
+      appVersion: version,
+      licensePlan: 'Incomplete Shell',
+      daysLeft: null,
+      shellMode: 'reconstructed-incomplete-shell',
+      sqliteAvailable: Boolean(storage?.sqliteStatus?.available),
+      platform: process.platform,
+      arch: process.arch,
+    };
+  });
   on('app:quit', () => {
     if (app && typeof app.quit === 'function') app.quit();
   });
@@ -277,14 +283,18 @@ function registerAllIpcHandlers({
     const map = {
       tickets: ['tickets', 'tickets', { width: 1000, height: 700 }],
       newTicket: ['newTicket', 'new-ticket', { width: 860, height: 720 }],
+      'new-ticket': ['newTicket', 'new-ticket', { width: 860, height: 720 }],
       openTicket: ['openTicket', 'open-ticket', { width: 900, height: 680 }],
+      'open-ticket': ['openTicket', 'open-ticket', { width: 900, height: 680 }],
       history: ['history', 'history', { width: 960, height: 680 }],
       profile: ['profile', 'profile', { width: 900, height: 680 }],
+      'browser-profile': ['profile', 'profile', { width: 900, height: 680 }],
       payment: ['payment', 'payment', { width: 900, height: 680 }],
       proxy: ['proxy', 'proxy', { width: 860, height: 640 }],
       tokens: ['tokens', 'tokens', { width: 760, height: 620 }],
       transfer: ['transfer', 'transfer', { width: 760, height: 580 }],
       pnrAi: ['pnrAi', 'pnr-ai', { width: 900, height: 720 }],
+      'pnr-ai': ['pnrAi', 'pnr-ai', { width: 900, height: 720 }],
     };
     const spec = map[action];
     if (spec) windowManager.openWindow(spec[0], spec[1], spec[2]);

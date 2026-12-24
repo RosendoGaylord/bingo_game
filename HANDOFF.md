@@ -23,12 +23,13 @@
   - `tests/verify_recovery.mjs`: **13/13** checks passing.
   - `tests/verify_backend.mjs`: **3/3** isolated backend unit + offline Electron integration tests passing.
 - **Reconstructed Incomplete Electron Main-Process Shell (`src/main/`)**:
+  - `src/main/logger.js`: persistent startup diagnostic logging under `<userData>/logs/startup.log` (captures `uncaughtException`, `unhandledRejection`, `pool-guard`, `preload-error`, `did-fail-load`, `did-finish-load`, `render-process-gone`).
   - `src/main/data.js`: local `data/stations.json` (`8,464`) and `data/trains.json` (`4,204`) catalog queries.
   - `src/main/storage.js`: local atomic JSON store (with `better-sqlite3` probe) for `tickets`, `irctc`, `banks`, `proxies`, `history`, `settings`, and AES-256-GCM `data:export`/`import`.
-  - `src/main/windows.js`: window manager wrapping `electron/window-layout.js` and `electron/mini-layout.js`.
+  - `src/main/windows.js`: window manager wrapping `electron/window-layout.js` and `electron/mini-layout.js`, loading `dist-renderer/*.html` (defaulting to `dist-renderer/open-ticket.html`).
   - `src/main/ipc.js`: registers all **182 IPC channels** across **41 domains** (`docs/IPC_BACKEND_MATRIX.md`); local domains wired, unresolved `main.jsc` security/external domains fail closed with `NOT_RECOVERED`.
-  - `src/main/index.js`: app lifecycle (`pool-guard.js`, `app.whenReady()`, single-shell startup).
-  - `build/{shell-package.json,electron-builder.reconstructed.yml}` + `.github/workflows/windows-shell-build.yml`: Windows x64 CI packaging for the **incomplete shell** (`Bingo Game (Incomplete Shell)`), leaving root `package.json` and `electron/main.js` untouched.
+  - `src/main/index.js`: app lifecycle (`pool-guard.js` relaunch check fixed, single-instance lock, `app.whenReady()`, `BINGO_SMOKE_TEST=1` packaged launch verification).
+  - `build/{shell-package.json,electron-builder.reconstructed.yml}` + `.github/workflows/windows-shell-build.yml`: Windows x64 CI packaging and **live packaged Electron launch smoke test** for the **incomplete shell** (`Bingo Game (Incomplete Shell)`), leaving root `package.json` and `electron/main.js` untouched.
 - **Preserved `rrweb` Reference**: `rrweb@^2.0.0-alpha.4` in `package.json`; `isRecordingEnabled()` (`=> false`), `startSessionRecording`, `stopSessionRecording`, `flushSessionRecording` preserved in `src/shared/miniHelpers.js` and `src/pages/MiniPage.jsx`; `session:recording` fails closed in `src/main/ipc.js`.
 
 ## Remaining Blockers (Backend & Full Parity)

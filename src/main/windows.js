@@ -21,6 +21,8 @@ function resolveLayoutPreloadPath(rootDir) {
 function resolveRendererHtml(rootDir, pageName) {
   const distCandidate = path.join(rootDir, 'dist-renderer', `${pageName}.html`);
   if (fs.existsSync(distCandidate)) return distCandidate;
+  const fallback = path.join(rootDir, 'dist-renderer', 'open-ticket.html');
+  if (fs.existsSync(fallback)) return fallback;
   return path.join(rootDir, 'dev', 'index.html');
 }
 
@@ -30,9 +32,20 @@ function createWindowManager({
   rootDir,
   windowLayout,
   miniLayout,
+  logger,
 }) {
   const preloadPath = resolvePreloadPath(rootDir);
   const layoutPreload = resolveLayoutPreloadPath(rootDir);
+
+  if (logger) {
+    logger.info('windowManager.init', {
+      rootDir,
+      preloadPath,
+      preloadExists: fs.existsSync(preloadPath),
+      layoutPreload,
+      layoutPreloadExists: fs.existsSync(layoutPreload),
+    });
+  }
 
   const factory = windowLayout && typeof windowLayout.createWindowFactory === 'function'
     ? windowLayout.createWindowFactory({ BrowserWindow, screen, layoutPreload })
@@ -51,12 +64,75 @@ function createWindowManager({
     }
   }
 
+  function attachDiagnostics(win, key, pageName, targetFile) {
+    if (!win || !win.webContents) return;
+    const wc = win.webContents;
+
+    if (typeof wc.on === 'function') {
+      wc.on('did-finish-load', () => {
+        if (logger) {
+          logger.info('webContents.did-finish-load', {
+            key,
+            pageName,
+            url: typeof wc.getURL === 'function' ? wc.getURL() : targetFile,
+            isVisible: typeof win.isVisible === 'function' ? win.isVisible() : null,
+          });
+        }
+      });
+      wc.on('did-fail-load', (_ev, errorCode, errorDescription, validatedURL) => {
+        if (logger) {
+          logger.error('webContents.did-fail-load', {
+            key,
+            pageName,
+            errorCode,
+            errorDescription,
+            validatedURL,
+          });
+        }
+      });
+      wc.on('render-process-gone', (_ev, details) => {
+        if (logger) {
+          logger.error('webContents.render-process-gone', { key, pageName, details });
+        }
+      });
+      wc.on('preload-error', (_ev, pPath, err) => {
+        if (logger) {
+          logger.error('webContents.preload-error', {
+            key,
+            pageName,
+            preloadPath: pPath,
+            error: err ? err.message || String(err) : 'unknown',
+          });
+        }
+      });
+    }
+
+    if (typeof win.once === 'function') {
+      win.once('ready-to-show', () => {
+        if (logger) logger.info('window.ready-to-show', { key, pageName });
+        if (!win.isDestroyed() && typeof win.show === 'function') {
+          win.show();
+        }
+      });
+    }
+  }
+
   function openWindow(key, pageName, options = {}) {
     const existing = windows.get(key);
     if (existing && !existing.isDestroyed()) {
       if (existing.isMinimized && existing.isMinimized()) existing.restore();
       if (existing.focus) existing.focus();
       return existing;
+    }
+
+    const targetFile = resolveRendererHtml(rootDir, pageName);
+    if (logger) {
+      logger.info('windowManager.openWindow', {
+        key,
+        pageName,
+        targetFile,
+        targetExists: fs.existsSync(targetFile),
+      });
     }
 
     const win = factory({
@@ -76,6 +152,8 @@ function createWindowManager({
     });
 
     windows.set(key, win);
+    attachDiagnostics(win, key, pageName, targetFile);
+
     if (typeof win.on === 'function') {
       win.on('closed', () => {
         windows.delete(key);
@@ -85,9 +163,18 @@ function createWindowManager({
       });
     }
 
-    const targetFile = resolveRendererHtml(rootDir, pageName);
     if (typeof win.loadFile === 'function') {
-      win.loadFile(targetFile, options.query ? { query: options.query } : undefined);
+      Promise.resolve(
+        win.loadFile(targetFile, options.query ? { query: options.query } : undefined),
+      ).catch((err) => {
+        if (logger) {
+          logger.error('window.loadFile.rejected', {
+            key,
+            targetFile,
+            error: err ? err.message || String(err) : 'unknown',
+          });
+        }
+      });
     }
 
     return win;

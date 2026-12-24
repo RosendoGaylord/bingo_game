@@ -293,9 +293,9 @@ a8d4ceb43b8ae6d52a1e8659dfae311d703a554874eb8beae4e5c2f511bd0a94  ./electron/poo
 6de50376806080a62f65939d6d731eb8277563c496503e35b0d8103034c3a257  ./electron/vault.html
 7a03b5f7e54f07fa0e89c95123d460761e6db55fa09ff21bae8249867b59dd55  ./electron/window-layout.js
 556338a47dd48eee949230ed99991d7bfb3570c0ebd3cdca8114133f4d4f1042  ./.github/workflows/verify-recovery.yml
-290f409bdfd1378c9f1b5398058fa10eb405e20dd5cea5f5b723601fe552e468  ./.github/workflows/windows-shell-build.yml
+b3a8f2a7643013a0db6d53199b6586b709b152c1ff56a5c4f2d29ad0db27e337  ./.github/workflows/windows-shell-build.yml
 d97f0d621fb9b7d4a06d52971eff5c917c3949ddd8a0c92347e6770cffca20f8  ./.gitignore
-110a019dd24b1c2cf0d4bfb55bf32c23a545a56f2aa394bd3cab3896be7b0d1f  ./HANDOFF.md
+2cfe2173b9ecb7c495bb70fdc399897dade3e5ea82913cecc8e9c85e63b1ec40  ./HANDOFF.md
 71c834c73d61c8833857216d1a5eea7afee823e7e1b1f50531c48c7917d9f44d  ./KNOWN_ISSUES.md
 dc0ba27e500387fbe8371e65f139a637bec17a17d3d9d0c75fb6c4988c6fbb0d  ./package.json
 14ba02276a1b4cc4742fd8210becde1ee6f78e908e1c7cc3813d7b5236579bb8  ./README.md
@@ -360,10 +360,11 @@ f2ef8255dde59a92f26e0ba6fd69debdfc45b9fbaa293af633c2ce8b23b63698  ./src/componen
 fa5e307645b058f41e2a7b2b843a3da6363fab3c351f0d9fd3142049328cfb76  ./src/components/Toast.jsx
 7b27533c09ee9527e0197f3d6cc21aa09f430331fac570d91a246f5a76472677  ./src/dev/mockApi.js
 9c9b45ae6718c0a52b522fe25fd4e909895df376c386f42484ed96e3bcd15d40  ./src/main/data.js
-08099c60f4e767714e4bd75ae463fdffc7f7966bcaba88700a5c1d5451ca0965  ./src/main/index.js
-86a12008bbe6de68d3bd3fc811a21d95ba35796b08396eb4ba7e7aa8fd7ca5d7  ./src/main/ipc.js
+fd2378de70fd372922f545518c9e1e25ee1f7e538fdf2520a59aa86b12efe616  ./src/main/index.js
+a994a9beaf22f8b01babfa9d5e50025f49e0548eab62af15a48ee93a98e6fc48  ./src/main/ipc.js
+de09bb7fd918e0bee2b228e1982ab015bc768dec8eb356d2650f3c8ef38d1849  ./src/main/logger.js
 4621229cc57761b71c22f2a5178de3d81c68a7464be40cfe9480c4a74523fe4c  ./src/main/storage.js
-b258d790af3fcf374cba8f883fa82beecaa208b04a817211e94b8b0856d81cf3  ./src/main/windows.js
+ddb3f03d386768dfdb01acc28fc738fc92fec188d771a25c3606038b46d876c5  ./src/main/windows.js
 f4cad013b14668ddb6f04d5c2134fc44c517058635bf84c494bae6c1f202d144  ./src/pages/HistoryPage.jsx
 60b27257f37e7399d808d2579e29d74d2e2338f42c320e3e5bda71cd5ef7c2fe  ./src/pages/LicensePage.jsx
 35dd2c92b107bf2942ff8fbf5423f65f08f62f721f040dfff7944521ea91702b  ./src/pages/MiniPage.jsx
@@ -383,5 +384,5 @@ c78e129958e19cfc888111a049b29d6a309a9806671369de6382858a0d71fc5d  ./src/pages/To
 c40cccd6ddf7dd619532773f31a691b33687414ad0a889a73eb1212ecb110df4  ./src/shared/miniHelpers.js
 3f03e7902598f66c30003af99e2ba7fdae70e2931f7c2399c61e91b6e6269425  ./src/shared/pnrAiHelpers.js
 1ea431475d756e878db62ca7ad1aa839719db7dc131e0f0e9bb57b51f1922195  ./src/shared/utils.js
-521808dea6a49e12c264c28f011fb7f86d54f3548eab8724ffe75ccd45b0dab3  ./tests/verify_backend.mjs
+d9f0bb749563645403c40aa4c15aec8c63832f721eff2fe4ee48cb1eca4fc0df  ./tests/verify_backend.mjs
 6303617d62a5c453cff2dc4163bf5a118e5073cbdae48826a34df48b437cb806  ./tests/verify_recovery.mjs

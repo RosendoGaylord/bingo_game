@@ -221,10 +221,13 @@ try {
       };
     }
 
+    const poolGuard = require(path.join(rootDir, 'electron', 'pool-guard.js'));
+    mockElectron.app.isPackaged = false;
+
     const boot = bootstrapMain({
       electronModule: mockElectron,
       rootDir,
-      poolGuard: { ensureWidePool: () => true },
+      poolGuard,
       qrcode: qrcodeMod,
       openInitialWindow: true,
     });
@@ -234,7 +237,34 @@ try {
 
     assert.equal(boot.relaunched, false);
     assert.ok(createdWindows.length >= 1, 'Expected main window to be opened on ready');
+    assert.match(createdWindows[0].loadedFiles[0].replace(/\\/g, '/'), /dist-renderer\/open-ticket\.html$/);
+    assert.ok(fs.existsSync(boot.logger.logFile), 'Expected persistent startup.log under userData');
     assert.ok(boot.ipcSummary.totalHandlers >= 150, `Expected >= 150 IPC handlers, got ${boot.ipcSummary.totalHandlers}`);
+
+    // Verify packaged pool-guard relaunch returns relaunched: true without hanging
+    let exitedCode = null;
+    let relaunchArgs = null;
+    const savedThreadpool = process.env.UV_THREADPOOL_SIZE;
+    delete process.env.UV_THREADPOOL_SIZE;
+    const relaunchBoot = bootstrapMain({
+      electronModule: {
+        ...mockElectron,
+        app: {
+          ...mockElectron.app,
+          isPackaged: true,
+          relaunch: (opts) => { relaunchArgs = opts.args; },
+          exit: (code) => { exitedCode = code; },
+        },
+      },
+      rootDir,
+      poolGuard,
+      openInitialWindow: false,
+    });
+    if (savedThreadpool !== undefined) process.env.UV_THREADPOOL_SIZE = savedThreadpool;
+    else delete process.env.UV_THREADPOOL_SIZE;
+    assert.equal(relaunchBoot.relaunched, true);
+    assert.equal(exitedCode, 0);
+    assert.ok(Array.isArray(relaunchArgs) && relaunchArgs.includes(poolGuard.MARKER));
 
     // Test local IPC invoke handlers
     const info = await invokeHandlers.get('app:info')({});
