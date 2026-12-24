@@ -1,0 +1,20 @@
+{
+  "name": "bingo-renderer-dev-harness",
+  "private": true,
+  "version": "7.0.2-recovery",
+  "description": "Isolated offline Vite + React 19 dev harness for reconstructed Bingo Game v7.0.2 renderer modules. Uses mock IPC responses only.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config ../vite.config.js",
+    "build": "vite build --config ../vite.config.js",
+    "preview": "vite preview --config ../vite.config.js"
+  },
+  "dependencies": {
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.2.0"
+  }
+}

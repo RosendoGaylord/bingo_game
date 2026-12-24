@@ -19,8 +19,9 @@ Recovery branch (`recovery/source-reconstruction`) for **`Bingo-Setup-7.0.2.exe`
 - `assets/` — Fonts (with OFL licenses), logo, guide image, SVG QR, `railone-icon.webp`, `tls/*.dll`, and `cleaner/` (`.NET 8.0.34`)
 - `captcha/models/` — Tesseract `eng.traineddata` and Darknet `recognition.{cfg,names,weights}`
 - `data/` — `stations.json` (`2.92 MB`), `trains.json` (`103 KB`)
-- `src/` — Clean reconstructed modules (`src/shared/{utils,community}.js`, `src/components/{BookedCard,ConfirmModal,Toast}.jsx`, `src/pages/{HistoryPage,LicensePage,PnrPage,PremiumPassPage}.jsx`)
-- `docs/` — `COMPLETE_INVENTORY.md`, `ARCHITECTURE.md`, and `IPC_CONTRACT.md` (`182` IPC channels across `41` domains, including `license:*`, `vault:*`, `tokens:*`, `freecharge:*`)
+- `src/` — Clean reconstructed modules (`19` of `22` renderer bundles) + `src/dev/mockApi.js` (offline mock IPC)
+- `dev/` & `vite.config.js` — Isolated Vite + React 19 offline renderer dev harness (leaves original root `package.json` untouched)
+- `docs/` — `COMPLETE_INVENTORY.md`, `ARCHITECTURE.md`, `IPC_CONTRACT.md`, `MAIN_JSC_ANALYSIS.md`, and `LARGE_BUNDLES_MAP.md`
 - `recovery/metadata/` — `app-update.yml`, `Cleaner.deps.json`, `Cleaner.runtimeconfig.json`
 - `recovery/obfuscated/` — Original obfuscated `electron/preload.js` and `dist-renderer/assets/*.js` preserved for reference
 - `recovery/deobfuscated/` — Deobfuscated readable JS/JSX outputs (`23/23` files: `preload.js` + 22 renderer bundles)
@@ -28,7 +29,10 @@ Recovery branch (`recovery/source-reconstruction`) for **`Bingo-Setup-7.0.2.exe`
 - `tests/verify_recovery.mjs` — Automated Node.js verification checks
 - `SHA256SUMS` — SHA-256 checksums for all committed recovery files
 
-## Verification
+## Verification & Offline Renderer Preview
 ```bash
 node tests/verify_recovery.mjs
+
+# Optional: offline UI preview with synthetic mock IPC (no live backend required)
+cd dev && npm install && npm run dev
 ```

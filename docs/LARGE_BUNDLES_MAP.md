@@ -1,19 +1,68 @@
-# Large Deobfuscated Renderer Bundles — Component Map & Reconstruction Status
+# Large Deobfuscated Renderer Bundles — Complete Inventory & Dependency Analysis
 
-The following 4 Vite React 19 bundles are already cleanly deobfuscated to readable JS/JSX under `recovery/deobfuscated/dist-renderer/assets/` (original obfuscated versions remain in `recovery/obfuscated/dist-renderer/assets/`). Because of their size and tight coupling with `window.api` IPC handlers implemented in `electron/main.jsc`, they are preserved verbatim as readable reference source until dedicated incremental split passes can verify each sub-component safely.
+All 4 bundles below are preserved verbatim (both original obfuscated under `recovery/obfuscated/dist-renderer/assets/` and cleanly deobfuscated via `webcrack` under `recovery/deobfuscated/dist-renderer/assets/`).
 
-| Bundle | Deobf Lines | Deobf Size | HTML Entry | Primary Responsibilities | Recovery Status |
-|---|---:|---:|---|---|---|
-| `tokens-8kiGhzpe.js` | 572 | 32 KB | `tokens.html` | Live phone pairing QR (`app.pair*`), Server token status/check (`app.checkTokens`), App Premium tab, legacy Web/Web2 extension capture (`tokens.*`), APK links. | **Deobfuscated (Reference)** — full readable JSX preserved |
-| `new-ticket-BOau84yt.js` | 1,096 | 43 KB | `new-ticket.html` | Journey/route editor, station & train autocomplete (`data/stations.json`, `data/trains.json`), passenger list, class/quota selectors, payment & IRCTC account binding (`tickets.*`). | **Deobfuscated (Reference)** — full readable JSX preserved |
-| `pnr-ai-BZ7Hy7OG.js` | 4,952 | 157 KB | `pnr-ai.html` | Multi-component AI chat/booking assistant UI (`pnr-ai.*`, `ai.*`, `BookedCard`), message parsing & live status display. | **Deobfuscated (Reference)** — full readable JSX preserved |
-| `mini-DgjoUSrK.js` | 5,904 | 178 KB | `mini.html` | Compact per-ticket booking window (`290×228` base via `mini-layout.js`), method/browser/proxy selectors, live booking status & CAPTCHA prompt display, `BookedCard` success view, `booking.*` / `mini.*` / `web2–web7.*` IPC integration. | **Deobfuscated (Reference)** — full readable JSX preserved |
+## Summary Table
 
-## Why These Remain Reference Bundles in This Pass
+| Bundle | Lines | Bytes | HTML Entry | Module Imports | `window.api` Calls | Functions | Status |
+|---|---:|---:|---|---|---:|---:|---|
+| `tokens-8kiGhzpe.js` | 573 | 32,140 | `tokens.html` | `jsx-runtime`, `utils`, `ConfirmModal`, `Toast` | 30 | 2 | **Reconstructed** → `src/pages/TokensPage.jsx` |
+| `new-ticket-BOau84yt.js` | 1,097 | 43,011 | `new-ticket.html` | `jsx-runtime`, `utils`, `ConfirmModal`, `Toast` | 16 | 17 | **Deobfuscated (Reference)** |
+| `pnr-ai-BZ7Hy7OG.js` | 4,953 | 159,879 | `pnr-ai.html` | `jsx-runtime`, `community`, `BookedCard`, `DailyPassModal` | 63 | 40 | **Deobfuscated (Reference)** |
+| `mini-DgjoUSrK.js` | 5,905 | 181,567 | `mini.html` | `jsx-runtime`, `BrowserIcons`, `utils`, `Toast`, `BookedCard` | 42 | 115 | **Deobfuscated (Reference)** |
 
-1. **Zero silent loss**: Every line of deobfuscated logic, string literal, IPC call, and JSX markup is intact and readable under `recovery/deobfuscated/dist-renderer/assets/`.
-2. **Avoid unverified mass rewrites**: Manually rewriting 12,500+ lines of minified state hooks in a single pass risks introducing subtle behavioral regressions with no live `electron/main.jsc` runtime to execute UI integration tests against.
-3. **Recommended next incremental passes**:
-   - Pass A: Split `tokens-8kiGhzpe.js` (572 lines) into `src/pages/TokensPage.jsx` + tab sub-components.
-   - Pass B: Split `new-ticket-BOau84yt.js` (1,096 lines) into `src/pages/NewTicketPage.jsx` + `StationAutocomplete.jsx` / `PassengerEditor.jsx`.
-   - Pass C: Split `pnr-ai-BZ7Hy7OG.js` and `mini-DgjoUSrK.js` component-by-component using the `docs/IPC_CONTRACT.md` surface.
+## Exact `window.api` Dependencies
+
+### 1. `tokens-8kiGhzpe.js` (30 calls — Reconstructed)
+- `app`: `checkTokens`, `clearTokens`, `onPairEvent`, `pairInfo`, `pairStatus`, `tokenStatus`, `unpair`
+- `booking`: `onEvent`, `start`, `web2WarmupStatus`
+- `bridge`: `onEvent`
+- `dailyPass`: `onChanged`, `status`
+- `proxies`: `active`
+- `settings`: `get`, `onChanged`
+- `tokens`: `checkExtension`, `clear`, `closeMe`, `downloadExtension`, `launchChrome`, `onNotice`, `onRefresh`, `onSaved`, `onSetTab`, `status`
+- Top-level: `beep`, `copyImage`, `openExternal`, `qrDataUrl`
+
+### 2. `new-ticket-BOau84yt.js` (16 calls — Reference Preserved)
+- `banks`: `listActive`, `onChanged`
+- `irctc`: `listActive`, `onChanged`
+- `newTicket`: `closeMe`, `getEditTarget`, `saved`
+- `proxies`: `active`, `onChanged`
+- `tickets`: `create`, `get`, `open`, `update`
+- `trains`: `availability`, `catalogSearch`, `list`
+
+### 3. `pnr-ai-BZ7Hy7OG.js` (63 calls — Reference Preserved)
+- `app`: `checkTokens`, `pairStatus`, `start`, `tokenStatus`
+- `banks`: `create`, `get`, `list`, `listActive`, `remove`, `update`
+- `booking`: `chooseGateway`, `confirmDate`, `confirmFare`, `confirmPairQr`, `onEvent`, `stop`, `submitCaptcha`
+- `dailyPass`: `notifyChanged`, `status`
+- `history`: `get`, `list`, `open`, `remove`
+- `irctc`: `create`, `get`, `list`, `listActive`, `remove`, `update`
+- `pnrAi`: `agent`, `chat`, `close`, `credits`, `interpret`, `openTicketPdf`, `parse`
+- `proxies`: `active`, `create`, `list`, `remove`, `test`, `update`
+- `settings`: `get`
+- `tickets`: `create`, `duplicate`, `get`, `list`, `open`, `remove`, `removeOutdated`, `update`
+- `trains`: `availability`, `byNumber`, `catalogSearch`, `list`, `route`, `runDays`
+- Top-level: `cleanBrowserProfiles`, `clearCache`, `getAppInfo`, `getNews`, `openExternal`, `toolbarAction`
+
+### 4. `mini-DgjoUSrK.js` (42 calls — Reference Preserved)
+- `app`: `start`
+- `banks`: `listActive`, `onChanged`
+- `booking`: `cancelQr`, `chooseGateway`, `confirmDate`, `confirmFare`, `confirmPairQr`, `manualLoginDone`, `onEvent`, `resendOtp`, `start`, `stop`, `submitCaptcha`
+- `bridge`: `onEvent`, `state`
+- `dailyPass`: `onChanged`, `status`
+- `irctc`: `listActive`, `onChanged`
+- `mini`: `closeMe`, `getTicket`, `onAccountsInUse`, `onPreviewBooked`, `onPreviewGateway`, `onSibling`, `pair`, `setIrctc`
+- `proxies`: `active`, `onChanged`
+- `tickets`: `onChanged`, `update`
+- `tokens`: `openWindow`, `status`
+- `trains`: `availability`
+- `web3`: `profileExists`
+- `web5`: `profileExists`
+- `web6`: (object ref), `download`
+- `web7`: `profileExists`
+- Top-level: `settings` (object ref), `showDialog`
+
+## Reconstruction Rationale
+- `tokens-8kiGhzpe.js` (`573` lines) was cleanly reconstructed to `src/pages/TokensPage.jsx` (bringing reconstructed renderer coverage to **19 of 22** deobfuscated bundles).
+- The remaining 3 multi-component bundles (`new-ticket`, `pnr-ai`, `mini` — `11,955` total lines) remain intact and readable in `recovery/deobfuscated/dist-renderer/assets/` pending dedicated split passes once an interactive UI test harness or clean-room main process is available.

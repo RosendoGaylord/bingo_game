@@ -1,5 +1,12 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — Large Bundle Analysis, `TokensPage` & Offline Vite Dev Harness (`recovery/source-reconstruction`, 2026-12-24)
+- Completed programmatic import, function, and `window.api` dependency analysis of all 4 large bundles in `docs/LARGE_BUNDLES_MAP.md`.
+- Reconstructed `tokens-8kiGhzpe.js` (`573` lines, `30` IPC calls) into `src/pages/TokensPage.jsx` (**19 of 22** renderer bundles now reconstructed).
+- Added isolated offline Vite + React 19 renderer dev harness (`vite.config.js`, `dev/package.json`, `dev/index.html`, `dev/main.jsx`) and clearly labeled synthetic mock IPC layer (`src/dev/mockApi.js`). Original root `package.json` left untouched.
+- Expanded `tests/verify_recovery.mjs` with mock IPC shape checks and static `window.api` parity validation against `recovery/deobfuscated/electron/preload.js`.
+- Updated `HANDOFF.md`, `README.md`, `docs/COMPLETE_INVENTORY.md`, and `SHA256SUMS`.
+
 ## `7.0.2` — Recovery First Completion: 18 Reconstructed Modules, `f(I)` Restored & `main.jsc` Analysis (`recovery/source-reconstruction`, 2026-12-24)
 - Restored original clock-offset helper `f(I)` verbatim as `adjustBookingClock` in `src/shared/utils.js` (unit-tested) and restored its call sites in `src/components/BookedCard.jsx` and `src/pages/PnrPage.jsx`.
 - Reconstructed 9 more renderer modules into `src/` (now **18 of 22** deobfuscated renderer bundles reconstructed): `BrowserIcons`, `DailyPassModal`, `NewsPage`, `OpenTicketPage`, `PaymentPage`, `ProfilePage`, `ProxyPage`, `ToolbarPage`, `TransferPage`.

@@ -58,7 +58,7 @@ All HTML entrypoints (`15` files under `dist-renderer/*.html`), stylesheets (`di
 | `toolbar-BGge-vUs.js` | 20 KB | `toolbar.html` | Deobfuscated + Reconstructed | `src/pages/ToolbarPage.jsx` |
 | `payment-BpV8tT7T.js` | 26 KB | `payment.html` | Deobfuscated + Reconstructed | `src/pages/PaymentPage.jsx` |
 | `open-ticket-BW2IrsRb.js` | 30 KB | `open-ticket.html` | Deobfuscated + Reconstructed | `src/pages/OpenTicketPage.jsx` |
-| `tokens-8kiGhzpe.js` | 32 KB | `tokens.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
+| `tokens-8kiGhzpe.js` | 32 KB | `tokens.html` | Deobfuscated + Reconstructed | `src/pages/TokensPage.jsx` |
 | `new-ticket-BOau84yt.js` | 43 KB | `new-ticket.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
 | `pnr-ai-BZ7Hy7OG.js` | 157 KB | `pnr-ai.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
 | `mini-DgjoUSrK.js` | 178 KB | `mini.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |

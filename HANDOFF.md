@@ -19,10 +19,11 @@
   - **`docs/ARCHITECTURE.md`**: Process architecture, UI page/bundle mapping, security/auth/CAPTCHA/anti-bot/native limitations, and build feasibility assessment
   - **`docs/COMPLETE_INVENTORY.md`**: Full inventory of every original module, binary, asset, dependency, IPC domain, and unresolved startup/runtime impact
   - **`docs/MAIN_JSC_ANALYSIS.md`**: Technical analysis of `electron/main.jsc` (Bytenode V8 cached bytecode, magic `3a06dec0`) and reconstruction options
-  - **`docs/LARGE_BUNDLES_MAP.md`**: Scope and incremental plan for the 4 remaining large deobfuscated reference bundles (`tokens`, `new-ticket`, `pnr-ai`, `mini`)
-  - **Reconstructed `src/` modules (`18` of `22` renderer bundles)**: `src/shared/{utils,community}.js` (original clock-offset helper `f(I)` restored as `adjustBookingClock`), `src/components/{BookedCard,BrowserIcons,ConfirmModal,DailyPassModal,Toast}.jsx`, `src/pages/{HistoryPage,LicensePage,NewsPage,OpenTicketPage,PaymentPage,PnrPage,PremiumPassPage,ProfilePage,ProxyPage,ToolbarPage,TransferPage}.jsx`
+  - **`docs/LARGE_BUNDLES_MAP.md`**: Complete programmatic imports, function counts, and `window.api` dependency inventory for the 4 large bundles (`tokens` reconstructed; `new-ticket`, `pnr-ai`, `mini` retained as readable references)
+  - **Reconstructed `src/` modules (`19` of `22` renderer bundles)**: `src/shared/{utils,community}.js` (original clock-offset helper `f(I)` restored as `adjustBookingClock`), `src/components/{BookedCard,BrowserIcons,ConfirmModal,DailyPassModal,Toast}.jsx`, `src/pages/{HistoryPage,LicensePage,NewsPage,OpenTicketPage,PaymentPage,PnrPage,PremiumPassPage,ProfilePage,ProxyPage,TokensPage,ToolbarPage,TransferPage}.jsx`
+  - **Offline Vite + React 19 Renderer Dev Harness**: `vite.config.js`, `dev/{package.json,index.html,main.jsx}`, and `src/dev/mockApi.js` (synthetic mock IPC only — leaves original root `package.json` untouched)
   - **Included binary assets**: `assets/tls/*.dll` (3 files, ~72 MiB), `captcha/models/*` (4 files, ~28 MiB), `assets/cleaner/` (`.NET 8.0.34 Cleaner`, 200 files, ~267 MiB)
-  - Automated verification suite `tests/verify_recovery.mjs` + `.github/workflows/verify-recovery.yml` + `SHA256SUMS`
+  - Automated verification suite `tests/verify_recovery.mjs` (includes preload IPC parity check) + `.github/workflows/verify-recovery.yml` + `SHA256SUMS`
 
 ## Push Status
 - `RosendoGaylord/bingo_game` is attached to the project (`PUBLIC`, visibility unchanged, release `v7.0.2` untouched).

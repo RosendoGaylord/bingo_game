@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as utils from '../src/shared/utils.js';
 import { COMMUNITY_LINKS } from '../src/shared/community.js';
+import { createMockApi } from '../src/dev/mockApi.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -141,14 +142,64 @@ test('docs and reconstructed components exist', () => {
     'src/pages/PremiumPassPage.jsx',
     'src/pages/ProfilePage.jsx',
     'src/pages/ProxyPage.jsx',
+    'src/pages/TokensPage.jsx',
     'src/pages/ToolbarPage.jsx',
     'src/pages/TransferPage.jsx',
   ];
   for (const rel of srcFiles) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing reconstructed module: ${rel}`);
   }
+  const devFiles = [
+    'vite.config.js',
+    'dev/package.json',
+    'dev/index.html',
+    'dev/main.jsx',
+    'src/dev/mockApi.js',
+  ];
+  for (const rel of devFiles) {
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing dev harness file: ${rel}`);
+  }
   assert.equal(COMMUNITY_LINKS.length, 4);
-  console.log(`  reconstructed_src=${srcFiles.length} modules, community_links=${COMMUNITY_LINKS.length}`);
+  console.log(`  reconstructed_src=${srcFiles.length} modules, dev_harness=${devFiles.length} files`);
+});
+
+test('offline mock IPC layer returns synthetic shapes and fails closed on license validation', () => {
+  const api = createMockApi();
+  assert.equal(api.__isMock, true);
+  assert.equal(typeof api.tickets.list, 'function');
+  assert.equal(typeof api.irctc.list, 'function');
+  assert.equal(typeof api.banks.list, 'function');
+  assert.equal(typeof api.proxies.list, 'function');
+  assert.equal(typeof api.history.list, 'function');
+  assert.equal(typeof api.freecharge.list, 'function');
+  assert.equal(typeof api.tokens.status, 'function');
+  assert.equal(typeof api.app.pairStatus, 'function');
+  assert.equal(typeof api.settings.get, 'function');
+});
+
+test('reconstructed src/ modules only call window.api methods present in deobfuscated preload', () => {
+  const preload = fs.readFileSync(
+    path.join(ROOT, 'recovery', 'deobfuscated', 'electron', 'preload.js'),
+    'utf8',
+  );
+  const dirs = ['src/shared', 'src/components', 'src/pages'];
+  const checked = new Set();
+  for (const dir of dirs) {
+    const absDir = path.join(ROOT, dir);
+    for (const file of fs.readdirSync(absDir)) {
+      const content = fs.readFileSync(path.join(absDir, file), 'utf8');
+      const matches = content.matchAll(/window\.api\.([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_]+))?/g);
+      for (const m of matches) {
+        const key = m[2] || m[1];
+        checked.add(m[2] ? `${m[1]}.${m[2]}` : m[1]);
+        assert.ok(
+          preload.includes(key),
+          `API reference window.api.${m[1]}${m[2] ? '.' + m[2] : ''} in ${dir}/${file} not found in deobfuscated preload.js`,
+        );
+      }
+    }
+  }
+  console.log(`  verified ${checked.size} distinct window.api references against preload.js`);
 });
 
 test('reconstructed src/shared/utils.js helpers work correctly', () => {

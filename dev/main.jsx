@@ -1,0 +1,76 @@
+import React, { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { installMockApi } from '@src/dev/mockApi.js';
+import HistoryPage from '@src/pages/HistoryPage.jsx';
+import LicensePage from '@src/pages/LicensePage.jsx';
+import NewsPage from '@src/pages/NewsPage.jsx';
+import OpenTicketPage from '@src/pages/OpenTicketPage.jsx';
+import PaymentPage from '@src/pages/PaymentPage.jsx';
+import PnrPage from '@src/pages/PnrPage.jsx';
+import PremiumPassPage from '@src/pages/PremiumPassPage.jsx';
+import ProfilePage from '@src/pages/ProfilePage.jsx';
+import ProxyPage from '@src/pages/ProxyPage.jsx';
+import TokensPage from '@src/pages/TokensPage.jsx';
+import ToolbarPage from '@src/pages/ToolbarPage.jsx';
+import TransferPage from '@src/pages/TransferPage.jsx';
+import DailyPassModal from '@src/components/DailyPassModal.jsx';
+
+installMockApi();
+
+const PAGES = [
+  ['toolbar', 'Toolbar', () => <ToolbarPage />],
+  ['open-ticket', 'Tickets', () => <OpenTicketPage />],
+  ['payment', 'Payment', () => <PaymentPage />],
+  ['profile', 'Profile', () => <ProfilePage />],
+  ['proxy', 'Proxies', () => <ProxyPage />],
+  ['history', 'History', () => <HistoryPage />],
+  ['tokens', 'Tokens', () => <TokensPage />],
+  ['transfer', 'Transfer', () => <TransferPage />],
+  ['pnr', 'PNR', () => <PnrPage />],
+  ['news', 'News', () => <NewsPage />],
+  ['license', 'License', () => <LicensePage />],
+  ['premium-pass', 'Premium Pass', () => <PremiumPassPage DailyPassModal={DailyPassModal} />],
+];
+
+function DevShell() {
+  const [active, setActive] = useState('toolbar');
+  const current = PAGES.find(([key]) => key === active) || PAGES[0];
+
+  return (
+    <div style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <nav
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 6,
+          padding: '8px 12px',
+          background: '#111827',
+          color: '#f9fafb',
+          alignItems: 'center',
+        }}
+      >
+        <strong style={{ marginRight: 8 }}>OFFLINE MOCK IPC</strong>
+        {PAGES.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setActive(key)}
+            style={{
+              padding: '4px 10px',
+              borderRadius: 4,
+              border: 'none',
+              cursor: 'pointer',
+              background: active === key ? '#2563eb' : '#374151',
+              color: '#fff',
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <main>{current[2]()}</main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<DevShell />);
