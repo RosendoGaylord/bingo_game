@@ -17,12 +17,21 @@
   - `src/shared/{utils,community,pnrAiHelpers,miniHelpers}.js` (including original clock-offset helper `f(I)` restored as `adjustBookingClock`),
   - `src/components/{BookedCard,BrowserIcons,ConfirmModal,DailyPassModal,PnrAiWidgets,StationAutocomplete,Toast}.jsx`,
   - `src/pages/{HistoryPage,LicensePage,MiniPage,NewTicketPage,NewsPage,OpenTicketPage,PaymentPage,PnrAiPage,PnrPage,PremiumPassPage,ProfilePage,ProxyPage,TokensPage,ToolbarPage,TransferPage}.jsx`.
-- **Offline Vite + React 19 Renderer Dev Harness & Browser Verification**:
-  - `dev/{vite.config.js,package.json,package-lock.json,index.html,main.jsx}` + `src/dev/mockApi.js` (synthetic mock IPC only; original root `package.json` untouched).
+- **Automated Verification & Vite Build**:
   - `cd dev && npm ci && npm run build`: **54 modules transformed**, `597.75 kB` (`177.66 kB` gzip), `0` errors.
   - Headless Google Chrome (`vite preview` + CDP) verified **15/15** pages render with **0 HTTP >=400 errors** (including `rajdhani-600.woff2` returning `200 OK`), **0 console errors**, **0 page exceptions**, and **0 broken images**.
-  - Automated verification (`tests/verify_recovery.mjs`): **13/13 checks passing**, verifying all `window.api` references against `recovery/deobfuscated/electron/preload.js` and `SHA256SUMS`.
+  - `tests/verify_recovery.mjs`: **13/13** checks passing.
+  - `tests/verify_backend.mjs`: **3/3** isolated backend unit + offline Electron integration tests passing.
+- **Reconstructed Incomplete Electron Main-Process Shell (`src/main/`)**:
+  - `src/main/data.js`: local `data/stations.json` (`8,464`) and `data/trains.json` (`4,204`) catalog queries.
+  - `src/main/storage.js`: local atomic JSON store (with `better-sqlite3` probe) for `tickets`, `irctc`, `banks`, `proxies`, `history`, `settings`, and AES-256-GCM `data:export`/`import`.
+  - `src/main/windows.js`: window manager wrapping `electron/window-layout.js` and `electron/mini-layout.js`.
+  - `src/main/ipc.js`: registers all **182 IPC channels** across **41 domains** (`docs/IPC_BACKEND_MATRIX.md`); local domains wired, unresolved `main.jsc` security/external domains fail closed with `NOT_RECOVERED`.
+  - `src/main/index.js`: app lifecycle (`pool-guard.js`, `app.whenReady()`, single-shell startup).
+  - `build/{shell-package.json,electron-builder.reconstructed.yml}` + `.github/workflows/windows-shell-build.yml`: Windows x64 CI packaging for the **incomplete shell** (`Bingo Game (Incomplete Shell)`), leaving root `package.json` and `electron/main.js` untouched.
+- **Preserved `rrweb` Reference**: `rrweb@^2.0.0-alpha.4` in `package.json`; `isRecordingEnabled()` (`=> false`), `startSessionRecording`, `stopSessionRecording`, `flushSessionRecording` preserved in `src/shared/miniHelpers.js` and `src/pages/MiniPage.jsx`; `session:recording` fails closed in `src/main/ipc.js`.
 
-## Remaining Blockers (Backend & Packaging)
-1. **`electron/main.jsc` (`12,972,608` B, V8 bytecode `3a06dec0`)**: Exact source decompilation is not technically feasible. Full source-only Windows `Bingo.exe` packaging requires a clean-room Electron main-process reimplementation of the 182 IPC handlers documented in `docs/IPC_CONTRACT.md` and `docs/BACKEND_RECONSTRUCTION_INVENTORY.md`.
-2. **Windows Native Build Tooling & Infrastructure**: Packaging requires adding `electron` + `electron-builder` devDependencies, rebuilding Windows native modules (`better-sqlite3`, `sharp`, `koffi`, `bytenode`), and provisioning replacement backend endpoints for `license:*`, `pnrAi:*`, `daily-pass:*`, and `app-update.yml`.
+## Remaining Blockers (Backend & Full Parity)
+1. **`electron/main.jsc` (`12,972,608` B, V8 bytecode `3a06dec0`)**: Exact source decompilation is not technically feasible. The `src/main/` shell covers ordinary local services only; live booking (`booking:*`), licensing (`license:*`), encrypted credential vault (`vault:*`), Freecharge UPI (`freecharge:*`), Chrome token bridge (`tokens:*`), PNR AI (`ai:*`), daily pass (`daily-pass:*`), and native DLL/Cleaner orchestration remain unresolved and fail closed.
+2. **Windows Native Build Tooling & Infrastructure**: Full production parity requires rebuilding Windows native modules (`better-sqlite3`, `sharp`, `koffi`) for the target Electron ABI and provisioning replacement backend endpoints for `license:*`, `pnrAi:*`, `daily-pass:*`, and `app-update.yml`.
+

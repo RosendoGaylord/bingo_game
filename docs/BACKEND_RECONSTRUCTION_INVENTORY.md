@@ -28,9 +28,9 @@ This document separates **recovered/verified backend surface information** from 
 4. **Declared Dependencies**: `package.json` lists all 21 runtime npm packages.
 
 ### Missing / Blocked for a Complete Source-Built Windows `Bingo.exe`
-1. **Clean-Room Electron Main Process (`electron/main.js`)**: Must implement the 182 IPC handlers in `docs/IPC_CONTRACT.md` (currently inside `electron/main.jsc`, `12.97 MB`, unrecoverable V8 bytecode).
-2. **Build Tooling (`devDependencies`)**: `electron` (matching ABI for `better-sqlite3`, `sharp`, `koffi`, `bytenode`) and `electron-builder` (NSIS-3 target) must be added to `package.json` when a clean-room main process is ready.
-3. **Windows Native Build Environment**: Windows x64 runner with Visual Studio Build Tools / `node-gyp` to compile `better-sqlite3` and `sharp` for the target Electron ABI.
-4. **Backend / License / AI Infrastructure**: Replacement server endpoints for `license:*`, `pnrAi:*`, `daily-pass:*`, and `app-update.yml`.
+1. **Unresolved `electron/main.jsc` Logic (`104` security/external IPC channels)**: While `src/main/{index,ipc,windows,storage,data}.js` now implements ordinary local backend services and registers all `182` IPC channels (`docs/IPC_BACKEND_MATRIX.md`), the security/external domains (`license:*`, `vault:*`, `booking:*`, `freecharge:*`, `tokens:*`, `ai:*`, `daily-pass:*`, `browser:cleanProfiles`) remain unresolved in `main.jsc` and fail closed with `NOT_RECOVERED`.
+2. **Windows Native Build Tooling**: `build/shell-package.json`, `build/electron-builder.reconstructed.yml`, and `.github/workflows/windows-shell-build.yml` package the **incomplete Electron shell** (`Bingo Game (Incomplete Shell)`) without modifying root `package.json`. Full native parity still requires rebuilding `better-sqlite3`, `sharp`, and `koffi` for the target Electron ABI on Windows.
+3. **Backend / License / AI Infrastructure**: Replacement server endpoints for `license:*`, `pnrAi:*`, `daily-pass:*`, and `app-update.yml`.
 
-> **Important**: Because `electron/main.jsc` is uncompiled V8 bytecode, this repository does **not** claim complete backend recovery or produce a fake `Bingo.exe` installer.
+> **Important**: Because `electron/main.jsc` is uncompiled V8 bytecode, this repository does **not** claim complete backend recovery. The CI shell build is explicitly labeled as an **incomplete shell (unresolved `main.jsc` backend)**.
+

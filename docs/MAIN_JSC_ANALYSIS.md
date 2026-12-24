@@ -43,8 +43,28 @@ Even without decompiling `main.jsc`, the entire **external surface contract** is
 | **B. Clean-room Electron main-process reimplementation** | Feasible (major engineering effort) | Behavioral only, not byte-for-byte | Reimplements the 182 IPC handlers documented in `IPC_CONTRACT.md` using the recovered `package.json` dependencies, `assets/`, `captcha/models/`, and `src/` UI. Required for any future source-only `Bingo.exe` build. |
 | **C. Partial static bytecode inspection (strings/symbols)** | Limited research utility | No | Could reveal additional string constants or endpoint paths, but cannot produce buildable original JS source. |
 
-## 5. Honest Status
+## 5. Electron, Bytenode & Windows Native Dependency Compatibility
+
+### Electron & Bytenode Runtime Compatibility
+- **Bytenode version**: `bytenode@^1.5.7`
+- **Bytecode magic**: `3a06dec0` (V8 cached bytecode header, locked to the original Electron/Node/V8 build used in `v7.0.2`).
+- **Implication for source-only shell**: A reconstructed Electron shell (`src/main/`) does **not** load `main.jsc` directly because:
+  1. `main.jsc` requires the exact V8 version matching `3a06dec0`.
+  2. Our goal is an editable, source-only backend rather than re-wrapping the opaque binary.
+- **Target Electron version for shell builds**: `electron@^35.0.0` (compatible with Node 22 ABI and `electron-builder@^25.1.8` on Windows x64).
+
+### Windows Native Dependency Compatibility (`package.json`)
+| Package | Declared Version | Role in Original App | Windows x64 Build / Rebuild Notes |
+|---|---|---|---|
+| `better-sqlite3` | `^11.0.0` | Local SQLite persistence | Requires prebuilt N-API binary or MSVC (`windows-build-tools`) + `electron-rebuild` for the target Electron ABI. Reconstructed `src/main/storage.js` supports `better-sqlite3` when available and falls back to an atomic JSON store in `userData` so offline/CI tests and shell builds never fail on missing native bindings. |
+| `sharp` | `^0.34.5` | Image processing / QR / captcha prep | Ships prebuilt `win32-x64` N-API binaries (`@img/sharp-win32-x64`); compatible with Electron without MSVC when unpacked from `asar` (`asarUnpack`). |
+| `koffi` | `^3.0.2` | FFI bridge for `assets/tls/tls-client-windows-*.dll` | Ships prebuilt N-API binaries (`koffi.node`) for `win32-x64`; must be unpacked from `asar` alongside `assets/tls/*.dll`. |
+| `bytenode` | `^1.5.7` | Loader for `electron/main.jsc` in original `v7.0.2` | Pure JS wrapper over Node `vm.Script`; no native `.node` addon, but cached bytecode is strictly V8-version-locked. |
+
+## 6. Honest Status
 
 - **Exact `main.js` recovery**: **Blocked** (technical limitation of V8 cached bytecode).
-- **No fabricated stub**: No fake `electron/main.js` implementation claiming parity with `v7.0.2` has been substituted.
+- **Clean-room shell**: Ordinary local backend services are reconstructed in `src/main/` with explicit fail-closed `NOT_RECOVERED` boundaries for unresolved `main.jsc` domains.
+- **No fabricated parity**: No fake `electron/main.js` implementation claiming parity with `v7.0.2` has been substituted.
 - **Original binary preserved**: `electron/main.jsc` remains intact in Release `v7.0.2` and indexed in `recovery/inventory/ALL_FILES_SHA256.txt`.
+

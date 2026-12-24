@@ -1,5 +1,11 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — Incomplete Electron Shell Backend, 182-Channel IPC Matrix & Windows CI Shell Build (`recovery/source-reconstruction`, 2026-12-24)
+- Classified all **182 IPC channels across 41 domains** in `docs/IPC_BACKEND_MATRIX.md` and documented Electron/Bytenode (`^1.5.7`, magic `3a06dec0`) + Windows native dependency compatibility (`better-sqlite3`, `sharp`, `koffi`, `bytenode`) in `docs/MAIN_JSC_ANALYSIS.md`.
+- Implemented clean-room Electron main-process shell under `src/main/` (`data.js`, `storage.js`, `windows.js`, `ipc.js`, `index.js`) preserving original `electron/*.js` untouched, wiring ordinary local services, and failing closed (`NOT_RECOVERED`) on all unresolved `main.jsc` security/external domains.
+- Added isolated backend unit tests and offline Electron integration tests in `tests/verify_backend.mjs` (**3/3** passing).
+- Added `build/shell-package.json`, `build/electron-builder.reconstructed.yml`, and `.github/workflows/windows-shell-build.yml` to build the **incomplete application shell** (`Bingo Game (Incomplete Shell)`) on Windows x64 without altering root `package.json`.
+
 ## `7.0.2` — `PnrAiPage` & `MiniPage` Reconstruction (22/22 Bundles), 15/15 Browser Check & Backend Inventory (`recovery/source-reconstruction`, 2026-12-24)
 - Decomposed and reconstructed both remaining large bundles (`pnr-ai-BZ7Hy7OG.js` and `mini-DgjoUSrK.js`) into `src/shared/pnrAiHelpers.js`, `src/components/PnrAiWidgets.jsx`, `src/pages/PnrAiPage.jsx`, `src/shared/miniHelpers.js`, and `src/pages/MiniPage.jsx` (**22 of 22** non-runtime renderer bundles reconstructed; **26** clean `src/` modules total).
 - Integrated `PnrAiPage` and `MiniPage` into `dev/` (`dev/index.html`, `dev/main.jsx`, `src/dev/mockApi.js`), verified Vite production build (`54 modules transformed`, `597.75 kB` / `177.66 kB` gzip, `0` errors), and verified all **15/15** pages in headless Google Chrome (`0` HTTP >=400 errors, `0` console errors, `0` page exceptions, `0` broken images).

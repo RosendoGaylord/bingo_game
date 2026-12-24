@@ -1,0 +1,103 @@
+name: Windows Shell Build (Incomplete Shell)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - recovery/source-reconstruction
+    paths:
+      - "src/main/**"
+      - "build/**"
+      - "tests/verify_backend.mjs"
+      - ".github/workflows/windows-shell-build.yml"
+
+jobs:
+  windows-shell-build:
+    name: Build Incomplete Electron Shell (Win x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run recovery and backend verification tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build-artifacts | Out-Null
+          node tests/verify_recovery.mjs | Tee-Object -FilePath build-artifacts/verify_recovery.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/verify_backend.mjs | Tee-Object -FilePath build-artifacts/verify_backend.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Vite renderer harness
+        shell: pwsh
+        run: |
+          Push-Location dev
+          npm ci
+          npm run build | Tee-Object -FilePath ../build-artifacts/vite-build.log
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) { exit $code }
+
+      - name: Stage clean-room Electron shell build directory
+        shell: pwsh
+        run: |
+          $stage = "shell-stage"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item build/shell-package.json "$stage/package.json"
+          Copy-Item build/electron-builder.reconstructed.yml "$stage/electron-builder.reconstructed.yml"
+          Copy-Item -Recurse src "$stage/src"
+          New-Item -ItemType Directory -Force -Path "$stage/electron" | Out-Null
+          Copy-Item electron/pool-guard.js "$stage/electron/"
+          Copy-Item electron/window-layout.js "$stage/electron/"
+          Copy-Item electron/mini-layout.js "$stage/electron/"
+          Copy-Item electron/layout-preload.js "$stage/electron/"
+          Copy-Item electron/camoufox-esm.js "$stage/electron/"
+          New-Item -ItemType Directory -Force -Path "$stage/recovery/deobfuscated/electron" | Out-Null
+          Copy-Item recovery/deobfuscated/electron/preload.js "$stage/recovery/deobfuscated/electron/preload.js"
+          Copy-Item -Recurse dist-renderer "$stage/dist-renderer"
+          New-Item -ItemType Directory -Force -Path "$stage/data" | Out-Null
+          Copy-Item data/stations.json "$stage/data/"
+          Copy-Item data/trains.json "$stage/data/"
+          if (Test-Path assets) { Copy-Item -Recurse assets "$stage/assets" }
+          if (Test-Path captcha) { Copy-Item -Recurse captcha "$stage/captcha" }
+
+      - name: Install shell dependencies and package Windows x64 incomplete shell
+        shell: pwsh
+        run: |
+          Push-Location shell-stage
+          npm install --no-audit --no-fund | Tee-Object -FilePath ../build-artifacts/shell-npm-install.log
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+          npx electron-builder --config electron-builder.reconstructed.yml --win portable nsis --x64 --publish never | Tee-Object -FilePath ../build-artifacts/electron-builder.log
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) { exit $code }
+
+      - name: Collect shell artifacts and SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path "shell-stage/dist" -Filter "*.exe" | ForEach-Object {
+            Copy-Item $_.FullName -Destination "build-artifacts/"
+          }
+          $hashes = Get-ChildItem -Path "build-artifacts" -Filter "*.exe" | ForEach-Object {
+            $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
+            "$h  $($_.Name)"
+          }
+          $hashes | Out-File -Encoding utf8 build-artifacts/SHELL_SHA256SUMS.txt
+          @"
+          Bingo Game v7.0.2 — Incomplete Reconstructed Shell Build
+          Status: INCOMPLETE SHELL — UNRESOLVED MAIN.JSC BACKEND
+          Commit: ${{ github.sha }}
+          "@ | Out-File -Encoding utf8 build-artifacts/SHELL_BUILD_NOTICE.txt
+
+      - name: Upload Windows incomplete shell artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bingo-incomplete-shell-win64
+          path: build-artifacts/
+          retention-days: 14
