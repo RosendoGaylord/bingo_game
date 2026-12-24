@@ -16,6 +16,10 @@ jobs:
     name: Build Incomplete Electron Shell (Win x64)
     runs-on: windows-latest
     steps:
+      - name: Disable Git autocrlf for exact SHA-256 verification
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
