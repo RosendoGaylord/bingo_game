@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bingo - Premium is Free</title>
+<style>
+  /* Same local fonts the app's React UI uses (Rajdhani display + Inter body),
+     loaded relative to this file: electron/ -> ../assets/fonts. */
+  @font-face {
+    font-family: 'Rajdhani';
+    src: url('../assets/fonts/rajdhani-600.woff2') format('woff2');
+    font-weight: 600; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Rajdhani';
+    src: url('../assets/fonts/rajdhani-700.woff2') format('woff2');
+    font-weight: 700; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Inter';
+    src: url('../assets/fonts/inter-400.woff2') format('woff2');
+    font-weight: 100 900; font-style: normal; font-display: swap;
+  }
+
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #FBF0FF 0%, #F8FAFC 46%, #F4F6FB 100%);
+    color: #0F172A;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Nirmala UI', Arial, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* ---- Brand header (purple gradient, draggable) ---- */
+  .head {
+    flex: 0 0 auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 14px 9px 18px;
+    background: linear-gradient(120deg, #4C1D95 0%, #6D28D9 48%, #8B5CF6 100%);
+    color: #fff;
+    overflow: hidden;
+    -webkit-app-region: drag;
+  }
+  /* soft sheen sweeping across the header */
+  .head::after {
+    content: '';
+    position: absolute; top: 0; bottom: 0; left: -60%;
+    width: 50%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.22), transparent);
+    transform: skewX(-18deg);
+    animation: sheen 4.5s ease-in-out infinite;
+  }
+  @keyframes sheen { 0%,60% { left: -60%; } 100% { left: 160%; } }
+  .gift-sm { font-size: 22px; line-height: 1; animation: wiggle 1.5s ease-in-out infinite; transform-origin: 50% 85%; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .head-txt { flex: 1 1 auto; min-width: 0; }
+  .title-en {
+    font-family: 'Rajdhani', 'Inter', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .close {
+    -webkit-app-region: no-drag;
+    position: relative; z-index: 2;
+    width: 26px; height: 26px;
+    border: none; border-radius: 7px;
+    background: rgba(255,255,255,0.18);
+    color: #fff; font-size: 15px; line-height: 1;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .close:hover { background: rgba(255,255,255,0.34); }
+
+  /* ---- Body ---- */
+  .body {
+    flex: 1 1 auto;
+    position: relative;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 12px 26px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* confetti layer (populated by JS) */
+  .confetti-layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .confetti {
+    position: absolute; top: -16px;
+    width: 8px; height: 13px; border-radius: 2px;
+    opacity: 0;
+    animation-name: fall; animation-timing-function: cubic-bezier(.4,.1,.6,1); animation-iteration-count: infinite;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-20px) rotate(0deg);   opacity: 0; }
+    8%   { opacity: 1; }
+    100% { transform: translateY(420px) rotate(600deg);  opacity: 0; }
+  }
+
+  /* hero gift */
+  .hero { position: relative; z-index: 1; margin-top: 4px; display: flex; align-items: center; justify-content: center; }
+  .hero .glow {
+    position: absolute; width: 104px; height: 104px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(251,191,36,0.42) 0%, rgba(251,191,36,0.12) 42%, transparent 70%);
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100% { transform: scale(0.9); opacity: 0.75; } 50% { transform: scale(1.12); opacity: 1; } }
+  .gift-big {
+    position: relative;
+    font-size: 42px; line-height: 1;
+    filter: drop-shadow(0 10px 16px rgba(109,40,217,0.38));
+    animation: bob 1.9s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
+  .spark { position: absolute; font-size: 18px; animation: twinkle 1.6s ease-in-out infinite; }
+  .spark.a { top: -6px; right: -14px; animation-delay: .1s; }
+  .spark.b { bottom: -2px; left: -18px; font-size: 14px; animation-delay: .7s; }
+  @keyframes twinkle { 0%,100% { transform: scale(0.6); opacity: .35; } 50% { transform: scale(1.15); opacity: 1; } }
+
+  .badge {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 7px;
+    background: linear-gradient(135deg, #B45309, #F59E0B 55%, #FBBF24);
+    color: #fff; font-weight: 800; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(245,158,11,0.4);
+  }
+
+  .headline {
+    position: relative; z-index: 1;
+    font-family: 'Rajdhani', 'Inter', sans-serif;
+    font-size: 20px; font-weight: 700; text-align: center; line-height: 1.12; color: #1E1B4B;
+    letter-spacing: 0.3px; white-space: nowrap;
+  }
+  .headline .free {
+    background: linear-gradient(90deg, #B45309, #F59E0B, #FCD34D, #F59E0B, #B45309);
+    background-size: 220% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    animation: shimmer 2.4s linear infinite;
+    font-weight: 700;
+  }
+  @keyframes shimmer { to { background-position: 220% center; } }
+
+  .sub {
+    position: relative; z-index: 1;
+    font-size: 11.5px; font-weight: 500; color: #475569; text-align: center; line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  /* gift-card styled note */
+  .note {
+    position: relative; z-index: 1;
+    align-self: stretch;
+    margin-top: 2px;
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3F2 100%);
+    border: 1px solid #FDE68A;
+    border-radius: 14px;
+    padding: 10px 14px 10px 15px;
+    font-size: 12px; font-weight: 500; line-height: 1.5; color: #78350F;
+    white-space: pre-wrap; word-break: break-word;
+    box-shadow: 0 4px 14px rgba(180,83,9,0.10);
+  }
+  .note::before {
+    content: '\1F381';
+    position: absolute; top: -11px; left: 14px;
+    background: #fff; border: 1px solid #FDE68A; border-radius: 50%;
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .note:empty { display: none; }
+
+  /* ---- Footer ---- */
+  .foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 13px;
+    border-top: 1px solid #ECE6FB;
+    background: #fff;
+  }
+  .go {
+    -webkit-app-region: no-drag;
+    position: relative; overflow: hidden;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 40px;
+    font-family: 'Rajdhani', 'Inter', sans-serif;
+    font-size: 15px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(120deg, #6D28D9, #7C3AED 60%, #8B5CF6);
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.38);
+    cursor: pointer;
+    transition: filter .12s ease, transform .06s ease;
+  }
+  .go::after {
+    content: '';
+    position: absolute; top: 0; bottom: 0; left: -80%;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.4), transparent);
+    transform: skewX(-20deg);
+    animation: btnsheen 2.8s ease-in-out infinite;
+  }
+  @keyframes btnsheen { 0%,55% { left: -80%; } 100% { left: 160%; } }
+  .go:hover { filter: brightness(1.07); }
+  .go:active { transform: translateY(1px); }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="gift-sm">&#127873;</span>
+    <div class="head-txt">
+      <div class="title-en">Premium Unlocked</div>
+    </div>
+    <button class="close" title="Close" onclick="window.close()">&#10005;</button>
+  </div>
+
+  <div class="body">
+    <div class="confetti-layer" id="confetti"></div>
+
+    <div class="hero">
+      <div class="glow"></div>
+      <span class="spark a">&#10024;</span>
+      <span class="gift-big">&#127873;</span>
+      <span class="spark b">&#10024;</span>
+    </div>
+
+    <div class="badge">&#127881; Limited-time gift</div>
+    <div class="headline">Premium is <span class="free">FREE</span> for everyone!</div>
+    <div class="sub">
+      All premium booking methods are unlocked - no pass needed.
+    </div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <div class="foot">
+    <button class="go" onclick="window.close()">Let's Go</button>
+  </div>
+
+  <script>function L(I,b){var w={I:0x107};return j(b-w.I,I);}function j(z,I){z=z-(-0x494*0x3+0x2593*0x1+0x16ab*-0x1);var b=i();var d=b[z];if(j['VUVSvD']===undefined){var U=function(H){var s='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var L='',l='';for(var B=0x26*0xec+0x228c+-0x1165*0x4,E,o,c=-0x19c+-0xcd6+0xe72;o=H['charAt'](c++);~o&&(E=B%(-0x155f+0x1b*0xb7+0x216)?E*(-0x1627+0x7c1+0xea6)+o:o,B++%(0x82a+-0x1883+0x3b*0x47))?L+=String['fromCharCode'](0x3*0x527+-0x1*0x12e9+0x473&E>>(-(-0x21ad+0x10c9+0x10e6)*B&-0x3*-0xac5+-0x153b+-0xb0e)):0x8a*-0x20+0x1922+-0x7e2){o=s['indexOf'](o);}for(var Q=0x2162+0x1b8b+-0x3ced,e=L['length'];Q<e;Q++){l+='%'+('00'+L['charCodeAt'](Q)['toString'](0x31e+-0x1e9c*0x1+0x1b8e))['slice'](-(0x22bf+0xfae*-0x1+-0x77*0x29));}return decodeURIComponent(l);};var h=function(H,L){var l=[],B=0x1a53+-0x7ca+-0x41*0x49,E,o='';H=U(H);var i;for(i=0x787+-0x2cc+-0x4bb;i<0x6c3+-0x1f2e+0x196b;i++){l[i]=i;}for(i=-0x613*-0x2+-0x1ced*0x1+0x10c7;i<-0xfaa*0x1+0x24ce+-0x1424;i++){B=(B+l[i]+L['charCodeAt'](i%L['length']))%(0x1*0x1616+-0x49*-0x5a+-0x2ec0),E=l[i],l[i]=l[B],l[B]=E;}i=0x1*0x15a4+0x677+-0x1c1b,B=-0x509+0x1*-0x1516+0x1a1f;for(var c=0x658*0x6+-0x9*-0x455+-0x4d0d;c<H['length'];c++){i=(i+(-0xa67*0x2+0x1*-0x1165+0x2634))%(0x14*-0x61+-0x3*0x552+0x188a),B=(B+l[i])%(0x11*0x94+0x1b8f+-0x2463*0x1),E=l[i],l[i]=l[B],l[B]=E,o+=String['fromCharCode'](H['charCodeAt'](c)^l[(l[i]+l[B])%(-0x7bd+0xf1*-0x3+0xb90)]);}return o;};j['HTqtAP']=h,j['DRdrfG']={},j['VUVSvD']=!![];}var Y=b[0x1*-0x7be+-0x22de+-0xe34*-0x3],M=z+Y,P=j['DRdrfG'][M];return!P?(j['KsZoCw']===undefined&&(j['KsZoCw']=!![]),d=j['HTqtAP'](d,I),j['DRdrfG'][M]=d):d=P,d;}function s(I,b){var G={I:0x179};return j(b-G.I,I);}(function(I,b){var T={I:'Rsr6',b:0x232,d:'ftjq',U:0x239,Y:0x45b,M:'!Mk2',V:0x468,a:'4#]U',q:0x44f,C:'o#wX',J:0x418,F:'Y6wL',N:0x486,R:'Ca&D',g:0x480,K:'b#zJ',n:0x470,y:'c[&g',x:0x414,t:'FYq@'},v={I:0x389},X={I:0x31d},k={I:0x2d9},d=I();function h(I,b){return j(I-k.I,b);}function H(I,b){return j(I-X.I,b);}function P(I,b){return j(b- -v.I,I);}while(!![]){try{var U=-parseInt(P(T.I,-T.b))/(0x9b*-0x3a+-0x1486+0x37a5)*(parseInt(P(T.d,-T.U))/(-0x5*-0x1a8+-0x5c3+-0x283*0x1))+-parseInt(H(T.Y,T.M))/(0x6c5*0x3+0x1*0x9e3+-0x1e2f*0x1)*(parseInt(H(T.V,T.a))/(-0x269a*0x1+0x2299+0x405))+-parseInt(H(T.q,T.C))/(-0x455*0x3+-0xbc9+-0x1*-0x18cd)+-parseInt(h(T.J,T.F))/(-0x1aa3+0xc4b*0x2+0x213)+parseInt(H(T.N,T.R))/(0x8*0x478+-0x8*0xdb+-0x1ce1)*(parseInt(H(T.g,T.K))/(0xe62+-0x192a+0x568*0x2))+-parseInt(H(T.n,T.y))/(-0x64a+0x22e3+-0x1c90)+parseInt(h(T.x,T.t))/(0x25*0x35+0xe74+0x1613*-0x1);if(U===b)break;else d['push'](d['shift']());}catch(Y){d['push'](d['shift']());}}}(i,0xf733+0x1*0x89aba+0x2c8));function i(){var K=['mCkfjCkwF8kDeCoKW5NcPSkRW6RcMa','tCklW5a','W4L5gmoFnMRdTW','WQ/dJmoIpKTCeCoca8omibe','dSkcW4VdVSoVbmk1q2xdLCkn','W5Gjq8kapb/dVqi','WRBdPuVdNCktBKZcUCkrdmozWQ8','dCo3WORcLmkamCkI','W4BdPdzxbv7dNa','fCoiW5TqwmkhW6hdTMNcKKu','W7RcOgtcUmoyWOldHSohWP/dRCkRqCkbWPW','Ft7dIGpcPWtcSCkZ','W6tdSSkZWOisnwjDWOlcKhqYW6a','dbuCW6xcU38I','W6tdR8k4WOudjfny','W7xdR8kJWO0c','uCotixq','WR5KWONdMc0','W4dcPLj+zJmOW57dR8oojmovsG','W4ldRSkIWOyu','W7jdW68','W6ThW7GgWOKt','W7pcQMtcMa','W7pdR8kqWOOEnum','omojg8oJk08','ACoPxM7cPKS','W6JcL8kvyaiaja','qmkiWPWedSovWPBcRNxcNwDmWORcIa','W6WBnSocpSkfWReR','WOldPrKKnW','qLfHx8kZwMpcGX50aSkvW7i','Ed/cRxxdMvBdL8k4WQJcTSoNWOrx','W4ldISoJvW','aGG2dCoPba','x8oUrgpcSW','bdLtW5/cQ8oXWOu','aXK5bW','vCkJtCkxW7bfWPNdRSkRwG','WQpdO13dJCkE','FSkqW57cOCkFWRG','W64JW4tdShVcRmk9','vSkMsSk5W6fsWPJdR8kjvY3dOIhdGCkuW6a','EWVdM8k1j2NcV8k0W4xdRZRcOSkP','D8orgs7cTrNcGG','W4/dICo4qCot','oIFcOG','W7GxBvxcIb4yhxi0gmoe','r8o/ra','WQSqW7GeWQK7WR1r','WRhcPKZdR8kI','W5fzrY95W7uoW4DnCIrwW4eO','d8oXgmoeWQ4dW4hdRSk8tbNdHZq','iSkRtCkBWRzk','yrJcGCkNeHm','zCkrW6eCkCkswd/cTq','W50ihmowrI7dUHhcLCo8W6O','hSoWCZFcPZ3dIG','ECkHWPq2p8kttW','WRLcmGBdLKO','hCoVesvdWQdcOG','ECo7emoeW6Klqt5XW7WvWR5X','W7pdPCkUWPCLp0LfWOlcK2u','iLBcHmoGFYNdOCkUW5ldMrJcN8k4bq','CmojzComlW','W7qUW5LqW5eCW51VvCkgw2RdNSkmW4FcNCkX','ymovkZBcQwRdRG','W7WNW4lcGNZcOCkXWOpdLSkZWPFcJ8kJ','ospdLb46umkvW44','W6/cPh7cMCoBWOO','p8oBWP5xtq'];i=function(){return K;};return i();}try{var note=new URLSearchParams(location[s('*0G[',0x2c0)])[L('o40#',0x26e)](L('kOiD',0x247));if(note)document[L('#ymW',0x259)](l(0x24,'wA&j'))[L('(qvH',0x264)]=decodeURIComponent(note);}catch(z){}function l(I,b){var V={I:0x112};return j(I- -V.I,b);}(function(){var J={I:0x2c4,b:'wA&j',d:0x282,U:'(qvH',Y:0x2b5,M:'4#]U',F:'wX%9',N:0x70,R:0x2ac,g:'g)rW',K:'cN[0',n:0x5d,y:'iT9(',x:0x55,t:'Rsr6',Z:0x64,r:'(qvH',A:0x41,O:'!Mk2',f:0x40,m:0x2aa,W:'eXW&',u:'zqBh',S:0x38,p:'zE$b',i0:0x57,i1:'g)rW',i2:0x2c,i3:0x283,i4:'(qvH',i5:0x28c,i6:'wZ0j',i7:'Ns6a',i8:0x66,i9:0x299,ii:'c[&g',ij:'a%I%',iz:0x51,iI:0x291,ib:'o#wX',id:0x2b4,iU:'Au9m',iY:'!Mk2',iM:0x56,iP:0x28b,ih:0x285,iH:'eOyx',is:0x73,iL:'ftjq',il:0x4a,iB:0x297,iE:'Syo7',io:0x79,ic:'Ca&D',iQ:0x36,ie:'pf42',iD:0x61,iw:0x29a,iG:'R6j(',ik:0x2b3,iX:'UBDD',iv:'rmsc',iT:0x50,iV:'tgYw',ia:0x42,iq:'$Pg!',iC:0x56,iJ:'UBDD',iF:0x74,iN:0x2c0,iR:0x2a1,ig:'b#zJ',iK:0x2c3,iy:'FYq@'},C={I:0x27d},q={I:0x25},a={I:0x264};function o(I,b){return s(I,b- -a.I);}var I=document[B(J.I,J.b)](B(J.d,J.U));if(!I)return;var b=[B(J.Y,J.M),o(J.F,J.N),B(J.R,J.g),o(J.K,J.n),E(J.y,J.x),E(J.t,J.Z)];function B(I,b){return s(b,I- -q.I);}function E(I,b){return s(I,b- -C.I);}var d=0x26*0xec+0x228c+-0x172c*0x3;for(var U=-0x19c+-0xcd6+0xe72;U<d;U++){var Y=document[o(J.r,J.A)](E(J.O,J.f));Y[B(J.m,J.W)]=E(J.u,J.S),Y[o(J.p,J.i0)][E(J.i1,J.i2)]=Math[B(J.i3,J.i4)](Math[B(J.i5,J.i6)]()*(-0x155f+0x1b*0xb7+0x272))+'%',Y[o(J.i7,J.i8)][B(J.i9,J.ii)]=b[U%b[E(J.ij,J.iz)]],Y[B(J.iI,J.ib)][B(J.id,J.iU)]=(-0x1627+0x7c1+0xe68+0.6000000000000001+Math[o(J.iY,J.iM)]()*(0x82a+-0x1883+0x35*0x4f+0.3999999999999999))[B(J.iP,J.i4)](0x3*0x527+-0x1*0x12e9+0x376)+'s',Y[B(J.ih,J.K)][o(J.iH,J.is)]=(Math[o(J.iL,J.il)]()*(-0x21ad+0x10c9+0x10e7))[B(J.iB,J.iE)](-0x3*-0xac5+-0x153b+-0xb12)+'s';var M=(0x8a*-0x20+0x1922+-0x7dc+Math[o(J.b,J.io)]()*(0x2162+0x1b8b+-0x3ce8))[E(J.ic,J.iQ)](0x31e+-0x1e9c*0x1+0x1b7f);Y[E(J.ie,J.iD)][B(J.iw,J.iG)]=M+'px',Y[B(J.ik,J.iX)][E(J.iv,J.iT)]=(Number(M)+(0x22bf+0xfae*-0x1+-0x6a*0x2e))[o(J.iV,J.ia)](0x1a53+-0x7ca+-0x8*0x251)+'px';if(Math[E(J.iq,J.iC)]()>0x787+-0x2cc+-0x4bb+0.5)Y[o(J.iJ,J.iF)][B(J.iN,J.iG)]=B(J.iR,J.ig);I[B(J.iK,J.iy)](Y);}}()),window[s('c[&g',0x2c2)](l(0x5c,'SL^*'),function(I){var g={I:'zE$b',b:0x24b,d:0x2fe,U:'ftjq',Y:0x514,M:'(qvH',K:0x2f8,n:'kOiD',y:0x311},R={I:0xb},N={I:0x2d9},F={I:0xbe};function Q(I,b){return L(I,b-F.I);}function D(I,b){return L(I,b-N.I);}function c(I,b){return L(I,b- -R.I);}if(I[c(g.I,g.b)]===Q(g.I,g.d)||I[D(g.U,g.Y)]===Q(g.M,g.K))window[Q(g.n,g.y)]();});</script>
+</body>
+</html>

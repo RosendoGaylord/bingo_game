@@ -1,0 +1,7 @@
+# Known Issues & Recovery Limitations — Bingo Game v7.0.2
+
+1. **`electron/main.jsc` Is Unrecoverable V8 Bytecode**: The Electron main process (`12.97 MB`) is compiled with `bytenode` (`V8` cached bytecode, magic `3a06dec0`). No general decompiler exists to turn V8 cached bytecode back into the original readable JavaScript source.
+2. **Obfuscated Preload & Renderer Bundles**: `electron/preload.js` and 20 of 23 `dist-renderer/assets/*.js` chunks are obfuscated with `javascript-obfuscator` (RC4 string-array rotation). They are isolated under `recovery/obfuscated/` for future analysis/deobfuscation and are **not** presented as clean recovered source.
+3. **No Exact Source Rebuild Available Yet**: Because the uncompiled main-process JS source is missing, GitHub Actions currently runs syntax, unit, dataset, and checksum verification (`.github/workflows/verify-recovery.yml`) rather than producing a fake/stub `Bingo.exe` claiming parity with `v7.0.2`.
+4. **Large Binaries Excluded from Git**: Native DLLs (`assets/tls/*.dll`, ~74 MB), ML model weights (`captcha/models/*`, ~29 MB), `main.jsc` (`12.97 MB`), `app.asar` (`160 MB`), and the original installer (`342 MB`) are preserved in the GitHub Release `v7.0.2` and indexed by SHA-256 in `recovery/inventory/ALL_FILES_SHA256.txt`.
+5. **Original Update Metadata**: `resources/app-update.yml` points to `Codexlolum/bingo-releases` (preserved strictly under `recovery/metadata/app-update.yml` as forensic evidence).

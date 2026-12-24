@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+build/
+.env
+*.exe
+*.dll
+*.asar
+*.jsc
+*.traineddata
+*.weights
+*.log

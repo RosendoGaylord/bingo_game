@@ -1,0 +1,33 @@
+{
+  "name": "bingo-train-booker",
+  "version": "7.0.2",
+  "description": "Bingo: toolbar-style IRCTC booking assistant",
+  "main": "electron/main.js",
+  "author": {
+    "name": "Bingo",
+    "email": "support@example.com"
+  },
+  "dependencies": {
+    "@techstark/opencv-js": "^4.12.0-release.1",
+    "better-sqlite3": "^11.0.0",
+    "bytenode": "^1.5.7",
+    "camoufox-js": "^0.11.1",
+    "electron-updater": "^6.3.9",
+    "jose": "^4.15.9",
+    "koffi": "^3.0.2",
+    "playwright": "^1.45.0",
+    "playwright-camoufox": "npm:playwright-core@^1.51.1",
+    "proxy-agent": "6.5.0",
+    "proxy-chain": "^3.0.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "rebrowser-puppeteer-core": "^24.8.1",
+    "rrweb": "^2.0.0-alpha.4",
+    "selfsigned": "^5.5.0",
+    "sharp": "^0.34.5",
+    "tesseract.js": "^7.0.0",
+    "undici": "^6.25.0",
+    "ws": "^8.21.0"
+  }
+}

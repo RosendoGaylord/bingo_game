@@ -1,0 +1,4 @@
+owner: Codexlolum
+repo: bingo-releases
+provider: github
+updaterCacheDirName: bingo-train-booker-updater

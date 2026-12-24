@@ -1,0 +1,43 @@
+# Recovery Report — Bingo Game v7.0.2 (`bingo-train-booker`)
+
+## 1. Original Installer Preservation
+- **Source Release**: https://github.com/RosendoGaylord/bingo_game/releases/tag/v7.0.2
+- **Filename**: `Bingo-Setup-7.0.2.exe`
+- **Size**: `358,257,345` bytes (`342 MiB`)
+- **SHA-256**: `f87a2b3dd39e40947bb13d75009161db01acc67ccef7286090c1cb03bf353ad7` (matches GitHub Release digest exactly)
+- **Format**: PE32 GUI Intel 80386, **NSIS-3 Unicode** (`electron-builder`) containing `$PLUGINSDIR/app-64.7z` (`357,603,476` B)
+- **Safety**: Extracted strictly via `7z` on Linux. The EXE was **never executed**.
+
+## 2. Detected Technology & Metadata
+- **Package Name**: `bingo-train-booker`
+- **Version**: `7.0.2`
+- **Description**: `Bingo: toolbar-style IRCTC booking assistant`
+- **Entry Point**: `electron/main.js` → `require('bytenode'); module.exports = require('./main.jsc');`
+- **`resources/app-update.yml`**:
+  - `owner: Codexlolum`
+  - `repo: bingo-releases`
+  - `provider: github`
+  - `updaterCacheDirName: bingo-train-booker-updater`
+- **Main Dependencies** (`package.json`): `@techstark/opencv-js`, `better-sqlite3`, `bytenode`, `camoufox-js`, `electron-updater`, `jose`, `koffi`, `playwright`, `playwright-camoufox` (`playwright-core`), `proxy-agent`, `proxy-chain`, `qrcode`, `react@^19.2.6`, `react-dom@^19.2.6`, `rebrowser-puppeteer-core`, `rrweb`, `selfsigned`, `sharp`, `tesseract.js`, `undici`, `ws`.
+- **Companion Binary**: Bundled `.NET 8.0.34` `Cleaner` (`Cleaner.deps.json` references `Newtonsoft.Json 13.0.4`, `System.Security.Permissions 10.0.8`).
+
+## 3. Component-by-Component Recovery Classification
+
+| Component | Status | Count / Size | Notes |
+|---|---|---:|---|
+| `package.json`, `app-update.yml`, `Cleaner.*.json` | **Recovered (Exact)** | 4 files | Clean JSON/YAML metadata |
+| `electron/{camoufox-esm,layout-preload,main,mini-layout,pool-guard,window-layout}.js` | **Recovered (Exact)** | 6 files (`8,694` B) | Un-obfuscated original JS; unit-tested |
+| `electron/*.html` + `templates/ticket-template.html` | **Recovered (Exact)** | 6 files (`137 KB`) | Plain HTML UI/dialog/template pages |
+| `dist-renderer/*.html`, `*.css`, fonts, images | **Recovered (Exact)** | 42+ files | Static frontend markup, styling, and media |
+| `assets/fonts/*`, `assets/img/*`, `assets/railone/*` | **Recovered (Exact)** | 11 files (`~2.9 MB`) | Includes `OFL-inter.txt` & `OFL-rajdhani.txt` |
+| `data/stations.json`, `data/trains.json` | **Recovered (Exact)** | 2 files (`~3.0 MB`) | Valid JSON datasets |
+| `electron/preload.js` | **Obfuscated Artifact** | `32,767` B | `javascript-obfuscator` (RC4 string-array rotation); saved under `recovery/obfuscated/` |
+| `dist-renderer/assets/*.js` | **Obfuscated Artifact** | 23 files (`~1.2 MB`) | Vite React 19 bundles; 20 of 23 are `javascript-obfuscator` protected; saved under `recovery/obfuscated/` |
+| `electron/main.jsc` | **Unrecoverable to Source** | `12,972,608` B | Compiled Bytenode V8 bytecode (`magic: 3a06dec0`); excluded from Git; hash recorded in `recovery/inventory/ALL_FILES_SHA256.txt` |
+| `assets/tls/tls-client-windows-*.dll` | **Binary Only (Excluded)** | 3 DLLs (`~74 MB`) | Native Windows DLLs; hashes recorded in inventory |
+| `captcha/models/*` | **Binary/Model Only (Excluded)** | 4 files (`~29 MB`) | `eng.traineddata`, `recognition.{cfg,names,weights}`; hashes recorded in inventory |
+| `.NET 8.0.34 Cleaner` runtime | **Binary Only (Excluded)** | runtime bundle | Preserved in original `v7.0.2` installer |
+
+## 4. Secret / Credential Scan
+- Scanned all extracted text files (`js`, `mjs`, `cjs`, `json`, `html`, `css`, `yml`, `txt`, `svg`, `cfg`, `names`) for OpenAI, Anthropic, Google, GitHub, AWS keys, and PEM private keys.
+- **Result**: **`0` secret hits**.

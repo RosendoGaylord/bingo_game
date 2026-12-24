@@ -1,0 +1,159 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Bingo — Unlock</title>
+<style>
+html { font-size: calc(15px * var(--ui-scale, 1)); }
+
+  /* Fonts — mirror src/styles/theme.css so the gate matches the License window. */
+  @font-face { font-family:'Rajdhani'; src:url('../assets/fonts/rajdhani-600.woff2') format('woff2'); font-weight:600; font-display:swap; }
+  @font-face { font-family:'Rajdhani'; src:url('../assets/fonts/rajdhani-700.woff2') format('woff2'); font-weight:700; font-display:swap; }
+  @font-face { font-family:'Inter'; src:url('../assets/fonts/inter-400.woff2') format('woff2'); font-weight:100 900; font-display:swap; }
+
+  /* Light theme tokens copied from theme.css */
+  :root {
+    --bg-surface:#FFFFFF; --bg-input:#F1F5F9;
+    --accent:#7C3AED; --accent-bright:#8B5CF6; --accent-deep:#5B21B6; --accent-rgb:124,58,237;
+    --accent-line:rgba(124,58,237,0.22); --accent-soft:rgba(124,58,237,0.08);
+    --gradient-primary:linear-gradient(135deg,#8B5CF6,#5B21B6);
+    --text:#0F172A; --text-mute:#475569; --text-dim:#94A3B8; --text-on-accent:#FFFFFF;
+    --border-soft:#E2E8F0; --border-line:#CBD5E1; --danger:#DC2626;
+    --radius-sm:0.4rem; --shadow-glow:0 0 0 0.2rem rgba(124,58,237,0.20);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100vh; margin: 0; }
+  body { background: var(--bg-surface); font-family: 'Inter', system-ui, sans-serif; color: var(--text); user-select: none; }
+
+  .vault-card { width:100%; height:100vh; background:var(--bg-surface); overflow:hidden; display:flex; flex-direction:column; }
+
+  .vault-header {
+    display:flex; align-items:center; gap:0.93333333rem;
+    padding:1.33333333rem 1.6rem; border-bottom:0.06666667rem solid var(--border-soft);
+    background:linear-gradient(180deg, rgba(var(--accent-rgb),0.04), transparent);
+    -webkit-app-region: drag;
+  }
+  .vault-logo { width:2.93333333rem; height:2.93333333rem; object-fit:contain; filter:drop-shadow(0 0.26666667rem 0.66666667rem rgba(var(--accent-rgb),0.3)); }
+  .vault-brand { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.46666667rem; letter-spacing:0.2rem; color:var(--text); background:linear-gradient(135deg, #0891B2, #7C3AED 50%, #DB2777); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1; }
+  .vault-tagline { font-size:0.66666667rem; letter-spacing:0.08rem; text-transform:uppercase; color:var(--accent); margin-top:0.26666667rem; }
+
+  .vault-body { padding:1.86666667rem 1.6rem 1.6rem; text-align:center; display:flex; flex-direction:column; }
+  .vault-title { font-family:'Rajdhani',sans-serif; font-size:1.33333333rem; font-weight:700; margin:0 0 0.26666667rem; color:var(--text); letter-spacing:0.03333333rem; }
+  .vault-title .title-ico { width:1.2rem; height:1.2rem; fill:var(--accent); vertical-align:-0.13333333rem; margin-right:0.53333333rem; }
+  .vault-subtitle { font-size:0.86666667rem; color:var(--text-mute); margin:0 0 0.53333333rem; line-height:1.4; }
+  .vault-license { font-size:0.8rem; color:var(--text-mute); margin:0 0 1.06666667rem; line-height:1.6; white-space:nowrap; }
+  .vault-license .lic-key { font-family:ui-monospace,Consolas,monospace; font-size:0.8rem; font-weight:700; color:var(--text); background:var(--bg-input); border:0.06666667rem solid var(--border,#e2e8f0); border-radius:0.4rem; padding:0.13333333rem 0.53333333rem; }
+
+  .pw-wrap { position:relative; margin-bottom:0.66666667rem; }
+  .bingo-input {
+    width:100%; height:2.93333333rem; padding:0 2.93333333rem 0 0.8rem;
+    background:var(--bg-surface); border:0.06666667rem solid var(--border-line); border-radius:var(--radius-sm);
+    color:var(--text); font:0.93333333rem 'Inter', sans-serif; outline:none; transition:all 0.15s ease;
+    -webkit-app-region: no-drag;
+  }
+  .bingo-input::placeholder { color:var(--text-dim); }
+  .bingo-input:hover { border-color:var(--accent-line); }
+  .bingo-input:focus { border-color:var(--accent); box-shadow:var(--shadow-glow); }
+  /* Hide the browser's native reveal control so we don't double up. */
+  .bingo-input::-ms-reveal, .bingo-input::-ms-clear { display:none; }
+
+  .pw-eye {
+    position:absolute; top:0; right:0; height:2.93333333rem; width:2.93333333rem;
+    display:flex; align-items:center; justify-content:center;
+    background:none; border:none; cursor:pointer; color:var(--text-dim);
+    -webkit-app-region:no-drag;
+  }
+  .pw-eye:hover { color:var(--accent); }
+  .pw-eye svg { width:1.2rem; height:1.2rem; }
+
+  .vault-error { min-height:0; font-size:0.8rem; line-height:1.3; color:var(--danger); margin:0 0 0.66666667rem; }
+  .vault-error:empty { margin:0; }
+
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:0.53333333rem;
+    width:100%; padding:0 1.06666667rem; border:none; border-radius:var(--radius-sm);
+    font-family:inherit; font-weight:600; cursor:pointer; transition:all 0.15s ease; white-space:nowrap;
+    -webkit-app-region: no-drag;
+  }
+  .btn:disabled { opacity:0.45; cursor:not-allowed; }
+  .btn-primary {
+    height:2.93333333rem; font-size:0.93333333rem; letter-spacing:0.06666667rem; text-transform:uppercase;
+    background:var(--gradient-primary); color:var(--text-on-accent); box-shadow:0 0.13333333rem 0.53333333rem rgba(var(--accent-rgb),0.32);
+  }
+  .btn-primary:hover:not(:disabled) { transform:translateY(-0.06666667rem); box-shadow:0 0.4rem 1.2rem rgba(var(--accent-rgb),0.40); filter:brightness(1.06); }
+  .btn-ghost { height:2.13333333rem; margin-top:0.26666667rem; font-size:0.8rem; background:transparent; color:var(--text-mute); border:0.06666667rem solid transparent; }
+  .btn-ghost:hover:not(:disabled) { color:var(--text); background:var(--bg-input); }
+
+  .vault-reset { margin-top:0.66666667rem; font-size:0.8rem; color:var(--text-dim); background:none; border:none; cursor:pointer; -webkit-app-region:no-drag; }
+  .vault-reset:hover { color:var(--danger); }
+
+  /* In-page confirm overlay — native confirm() breaks input focus in a
+     frameless window, so we roll our own. */
+  .vault-overlay {
+    position:fixed; inset:0; background:rgba(15,23,42,0.45);
+    display:flex; align-items:center; justify-content:center; padding:1.6rem;
+    -webkit-app-region:no-drag;
+  }
+  .vault-dialog {
+    background:var(--bg-surface); border-radius:0.66666667rem; padding:1.46666667rem 1.46666667rem 1.2rem;
+    box-shadow:0 1.2rem 3.33333333rem rgba(15,23,42,0.35); text-align:center; max-width:21.33333333rem;
+  }
+  .vault-dialog h3 { font-family:'Rajdhani',sans-serif; font-size:1.13333333rem; margin:0 0 0.53333333rem; color:var(--text); }
+  .vault-dialog p { font-size:0.86666667rem; color:var(--text-mute); line-height:1.45; margin:0 0 1.2rem; }
+  .vault-dialog-actions { display:flex; gap:0.66666667rem; }
+  .vault-dialog-actions .btn { height:2.66666667rem; font-size:0.86666667rem; letter-spacing:0; text-transform:none; }
+  .btn-danger { background:var(--danger); color:#fff; box-shadow:0 0.13333333rem 0.53333333rem rgba(220,38,38,0.3); }
+  .btn-danger:hover:not(:disabled) { filter:brightness(1.05); transform:translateY(-0.06666667rem); }
+
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+  <div class="vault-card">
+    <header class="vault-header">
+      <img src="../assets/img/logo.png" alt="Bingo" class="vault-logo" />
+      <div>
+        <div class="vault-brand">BINGO</div>
+        <div class="vault-tagline">Smart Software for Smart Users</div>
+      </div>
+    </header>
+
+    <div class="vault-body">
+      <h2 class="vault-title"><svg class="title-ico" viewBox="0 0 448 512" aria-hidden="true"><path d="M144 144l0 48 160 0 0-48c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192l0-48C80 64.5 144.5 0 224 0s144 64.5 144 144l0 48 16 0c35.3 0 64 28.7 64 64l0 192c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 256c0-35.3 28.7-64 64-64l16 0z"/></svg><span id="title">Unlock</span></h2>
+      <p class="vault-subtitle" id="subtitle">Enter your password to continue.</p>
+      <p class="vault-license hidden" id="licLine">for <span class="lic-key" id="licKey"></span></p>
+
+      <div class="pw-wrap">
+        <input id="pw" type="password" class="bingo-input" placeholder="Password" autocomplete="off" />
+        <button class="pw-eye" data-target="pw" type="button" tabindex="-1" aria-label="Show password"></button>
+      </div>
+      <div id="pw2wrap" class="pw-wrap hidden">
+        <input id="pw2" type="password" class="bingo-input" placeholder="Confirm password" autocomplete="off" />
+        <button class="pw-eye" data-target="pw2" type="button" tabindex="-1" aria-label="Show password"></button>
+      </div>
+
+      <div class="vault-error" id="err"></div>
+
+      <button id="go" class="btn btn-primary"><span id="goLabel">Unlock</span></button>
+      <button id="back" class="btn btn-ghost hidden">Change license key</button>
+      <button id="quit" class="btn btn-ghost">Quit</button>
+
+      <button id="reset" class="vault-reset hidden">Forgot password? Reset data</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="vault-overlay hidden">
+    <div class="vault-dialog">
+      <h3>Wipe data?</h3>
+      <p>This will permanently delete all your saved IRCTC IDs, proxies and banks. This cannot be undone.</p>
+      <div class="vault-dialog-actions">
+        <button id="confirmCancel" class="btn btn-ghost">Cancel</button>
+        <button id="confirmWipe" class="btn btn-danger">Wipe data</button>
+      </div>
+    </div>
+  </div>
+
+<script>(function(z,I){const Z={z:0x388,I:'EiX*',b:0x167,d:'FIe2',U:0x188,r:'7dHG',A:0x1dc,O:'AbQ9',f:0x1a8,m:'@4ns',W:0x194,u:'r%gS',S:0x408,p:'&Dwo',i0:0x430,i1:'of@s',i2:0x1aa,i3:'q*@8',i4:0x3cb},t={z:0x2aa},x={z:0x6c},y={z:0x34};function P(z,I){return j(z-y.z,I);}function M(z,I){return j(z-x.z,I);}function Y(z,I){return j(z-t.z,I);}const b=z();while(!![]){try{const d=parseInt(Y(Z.z,Z.I))/(0x238b*0x1+-0x653+-0x1d37)+-parseInt(M(Z.b,Z.d))/(0x3b*-0x71+-0x1*0x1a9e+0x34ab)*(-parseInt(P(Z.U,Z.r))/(0x1046+0x40*-0x6d+0xafd))+parseInt(M(Z.A,Z.O))/(-0x15+-0x10e1+0x29*0x6a)+-parseInt(P(Z.f,Z.m))/(-0x118c+0x2df+0x39*0x42)*(-parseInt(M(Z.W,Z.u))/(0x1e*-0x9d+-0x713+0x197f))+-parseInt(Y(Z.S,Z.p))/(-0x1f47+-0x9d*0x4+0x21c2)*(parseInt(Y(Z.i0,Z.i1))/(0x7b5+-0x2*-0x11c3+0x1*-0x2b33))+parseInt(M(Z.i2,Z.i3))/(-0x4*-0x45d+0x107d+-0x21e8)+-parseInt(Y(Z.i4,Z.i1))/(0x123d+-0x170f+0x1*0x4dc);if(d===I)break;else b['push'](b['shift']());}catch(U){b['push'](b['shift']());}}}(i,0x10ca58+0x16e7fd+-0x2*0xd49d7));const $=z=>document[h(0x82,'fn8A')](z);let mode=H(-0xeb,'SWv)');const EYE_OPEN=h(0xa3,'iFnc'),EYE_OFF=h(0x5e,'FIe2');function i(){const iD=['WOOvWRO','W4BdHtKhzvpdJf4dW77dTNxdK0hcIuy','W4RcTKG','WOlcKcpcUSoSyIqrW5i5oG','WPqXoe3dNalcNW','EZv8WRtcMmokWQ4EWRG','WRHCqgBdHHe','WRjPW4aYWOnWDNZcGMZcSq','nmk0g2fVg1tcJCkxw8ot','WQapW6/dUd12w8kjWRDQ','wCoCfCoqsxnRySkJgSowWQNdOCkxBCkS','aCkcs0JcV3BdNCkS','FgVdV8khW5vknmohwMW8kqTgWOzg','sWXV','W4ddHhFdOCk8pN1nW6ijoCoAWPPE','nrxcHbtdUW','WPKgWR1JWPucBZBcH8oIpa','WRbywMddGrZdVG','WPhdQCohja','W7VcNCosW64tiCk5WP/dVZFdUqVdKCobtmkflNqromouWRT3tI/cMK3dSColWQbFW7u','BsldKsTHWRdcGvrVWOtdLq','W5JdVqJcV8kKW5W+WOu','zJ5QWQxcQCoTWPqNWPhdMc4','W7DcW4jNvSoDWOCAW4u','EqXYW5eVhwFdOcpcRXi+W7ZdP2O','Aq0mWOVcVf3dIG','W6zlW457u8o0','W5pdHcu2ufNdJf4QW7NdSq','WOJcOIlcJCkVW6eEWOmeW7JdPG','CcNdHZPqWPFcU21g','WQqlW6NdSt0','WOWeW6FdICkIW5bp','gmosW6X0W50sfsS2WOSbWQG4WOpcK8k6W402WO0BurxcO8kqW5igxwKCWQ/dUgRcI8kadComduVdUCkvumo4uwLAWO0nbSkfW4FcLZ40W7KqldhdICkvhWVcQmoVcCkRxqpcPCoiWR3cNmo8eXnGlSkwlg3cHv/cT8o+qSoTB8kXWRvaACoMW7/dG0KWWOFdVNBcSmo9sG5Mf8k0AMJdTmk1m1jJr1xdKLTosmk+C8k9W4rUq8kWW7JcICoVoGZcI1G+WOtdO8oKW4tcQCoSW5PsW6xcVtpcPZ1cW47dH0BdKv3cKNpcGmojWOJdMConW4FcOhX1EhbNW5zwA3JcN8o9CedcJYmjDGpdGuuCWO/cRG3cSG/cHwWbWRRcGda6kqW0WQHvWRtcRCkipwldMSokwWb0W7L7hxaVWR/dKW','urdcUg7dJ2r/WOVdM8o8W5/cUbK','xHezWPpdNCkN','WRpdPhBcQNW','W4tcTeRcJredo0yeWQabWQO','WR0lW6m','WOSiW73dPSkOW54','WPuQESkLWPv9WPG','B2dcLrzk','WQKIASkAWOT8WO/dGMTICqVcKsnowmkgW7/dLCoabmk+WPS','o8kYfMjOgLZcKCkBuG','jCo5W4nqw8o6WOesfLHBnmkR','WQSKWRFcIfKy','tmoiW753WPGk','F1ubWPX9W6hcPW','WOinzCoPpa','hW3cLqpdPCobWRi','umoeW6jNWR4leJOKWQCA','WQddOSoflSo8g8kt','WRLCxxldKX7dRW','WRjLW4WQWQu','W6vBW4zMxmocWOSfW5rEW4rDWP0','W4RcLSoEW78IBSkUWOtdRYVcRq','WOZdK3m','W47cOf4','tCoBaG','WOO2E8kDWPvNWPhdGW','WOC3aeddMW','htddTcPc','WRbTW5qZWQu','BXygWP3dNmkGWPzU','W6CQW67cRmkNr8kXlSk5W4S','WPhdTCopnContSoDWQ0LqgS','i17dLCkpW7CDEgCqW60','FWyfWPK','ESkGWPqac8kN','b3ChW5RdII4','WRbTW40QWRrpAMFcHgFcOmke','nvtcNa','WQVdTCoayCo+qmoaWQO3qw3cTW','WORdJwGGWOu','au/dQYlcIa','o0BcHSoBW43cMSkM','yajNWODguCoV','W6OZW6q','bwvy','FMddTCkKW4PDn8oWD2SSoai','uSoaW69/WOKXeIiUWQOf','DwBdV8kMW4zb','euRcGCoBW40','pfu4WRfiW4FcSWL4zCoM','vSkdaSkMW6mWWPRdVSkmW7RcK8o8aG','WPuiBCozl2tdVICoe8k9cNJdHuTJ','WO4dWQXkWPC1zdhcOSoXkSobpbX1WRq','t2un','WQjLW4SNWQjZFwW','AYldHdbuWRO','f0ZdQttcNJqGWO3dKSoUW4e','WPhdTCopnq','WRa4WRhcMfucW7Gj','EWRcMJVcLhddSrJdJe9IW4pcNbZdTfe','FGH3W7i/WPZcLrPXyCoiqW','WOdcMs/cTSo/BW','WRddVSoBlSoTsG','b8kctvFcVfVdJSkRFa','WQuFWPSNhmkOW54NW6ziW6btWR4','oeDY','usL3WRdcNSoNW5OYW5tdHJVdGKKkrJGzWRpdHSkstCo3wL3cLvZcNI/cKCkZCmkmkhNIGipdRSopW7nyW4u+aJ0CBmoEm8k1bCoJESo5gmkAW6hdKwxcN1iJW7K','W7O2W6JcU8kWz8kXcCk5W5hdI1qM','y2RcMGzeD8k2mCo7W4T5WQC','sZlcG8o3dc9biXK','zW/cIColW6G','W5BcMSocW68eBW','beZdQstcIbaMWPldGG','xmoqamoh','mCk0b0jNcLe','WOPAbCkrrCkjtta','iWjEWQPZD8o7wYJcVgO','bb7cIaxdISopWQxdL8ooh0O','t8oeW6n3WPiteG','W6GcqmowqSkdEIrBuW','WPuCya','y3RcMqDnySkh','W4tdJhldOmk9mNSxW5SRjmoKWRq','EZVcLSkKlWjBiXRcKWq9','WPOVEmkAWO9FWPtdLwW','WOe7gupdIai','oLuZWQb/','WPeEEW','fLxdOsm','W7GyW7VdOsvqe8kyWR16yq','WPNdOHZdJW4+iKiVWOe','je/dVtVcN3WHWO7dGSkRW4dcIsbhW7Ksb3/dHmouWO9Gfq','WRqpW7NdVW','W5VcS1/cJqmyauC','fJxdUs1mqa','WOG2FmkBWOvaWPJdIN0HyqVdGWXnqa','EbOb','DbZcLW','f0hdUYtcJdm9WOu','WO3dIhiIWOZcKYldQG','sCkGcshdLHmPaq','W4pdJ3BdQSk8o3OpW7e7jCoCWR8','FSo1WQldTs3cUg3dMeGTw8kZW64','WRDvt3ldGtxdO1JcGa','wZVcLG','WQDOW5WdWRz6DNZcQ2VcTSkubcJdSSo6','yGJdKfhdLSokW6xdIa','W4rRW54','cJ3dRY5mwG','zqVcNCokW447r3i3W4vH','WPecFCo5kW','tsZcKmoRdq','EhxcJba','W5VcMtr7W5VdI3hcVNddIgJdOSkBW5O','gCkArmkrbre/FmkbhSopWQRdLq','f8ohW5NdQ8oyWRGApCot','x8kScsxdGa','W4dcT1u','wMJdTConbmkiESo6WRFcSmk7CCo7','WP3dHhK3WQ3cKcNdUKhdS20','WOyrW7C','iCo5WRqWdmkgW7K0','WRCOWQVcMh8zW7OyWROJsG','WPOVCmkkWPC','aJFcO8kBt8o5hSo5WQW','zaKqWO7dKSkTWOO','WORdJwaWWP3cSY7dVva','xMjw','gCkfcG','nSkRha','W6HkwgBcKG/dO07cGYNdKCkjumo4W6JcPI/cRCkxxwldOY1HFNeEW6PJWPRcRaOWW5ORW4ewhmoNWOr5tMalWRNdM8oKWOHlgKahoSk0s8oSW5RcHv4MfalcHSk9W7BcOJzxvcNdQ8kXWRtdHCklW7RcQwJdIHCyW5ykjmo4WPamWQNcICk5W77cPCkFWQpcOwtcJSo0eSk1W5qpW5TAW6/dRmk+W4xdK1CCWP5lW5ddI8kZWPqABvOmW50SE8oCW5LBlhqnWPVdVmokWOJcILJcH8kRamk7WPukCJvExKRcNmoLECkEpmkfW63cVcldNNldTCoxW5JdP8oGkSk8WORcICk1WQpcRmoYW5NcRSkEAq3dNIXzWR7cRmoKWRDuv8kXjuxcLv8AxmoMW4VcJrZdH2fBWQnFW7DFkXPkWR3cPhfLjhrMW6mGiSk8sgf5iaulW77cOCksBmkXrIBcSY4OWO/dUCoFW7OlW63dPSkIW7tcGmktWPldQ3NdJreVWQPpW47cTCo7WONdTSooW7a1WRD3W4hcGmotWQtcRshcP8oobSoOxZWtW60tWO/dHSoZpmoyyrhdTr/cIuWzvCoPbgxdQSoJzgFdPeldTwlcPSoiWP1rgK3cKmoJpCkOW5lcRLJcKmknA8kIWQi8WOztW7KgWQCIW7r4pYRcMSkBWQ/cKKJcO8kLW48RW5BcTSoivCooWQNdGrS9rSoFEf4iAxDhW6fY','stRcHSobcqzgjchcLquTW7voBmoj','W7S0WR/cVSk7vCkK','W609WQtdGvKpW7e','er/cLdtdV8ofWQxdL8oNge0VkSo+FmoP','CCkLWPKhbq','Fr4aWPddISkFWODRWQpdTmkX','WOCjFq','r8ooW7r1WPqwerKOWRKl','wb9OW5m8BNldTq','CGlcHmonW74yqhuM','WPaYhu/dLq','sqVcIL7cSNtdRb/dT0LJW5m','W6yagdxdGHZdJ1VcLYO','pmkuf8kYWQ8ZW57dPSkmW7/dMCk5i8ouWQK1WOOSzqPzW7RcN8k2t1FcMgSxdSo1','DZvMWRtcMa','sxOOWQFcSmo/WOq','gCkcs23cQwZdG8k8','EWHh','CZ92','jHjpWQO','cdxcRmkntSo9i8ohWPq','DYLG','WPeaW7ldMmkO','w8kOdYZdGc8+cItdRmo1WQS','fhyo','fCkks1RcQNxdISkS','euhdVtVcJW4QWPldN8oXW5y','WO4dWQW','WRXqsMxdLXC','WORcVsu','sConfmoNrKvGESkkemorWRldTSk4zmkY','s8kMcaxdLrWK','yv8rW6KelmoDschcUeqz','tSoge8oxqW','FCkOctpdGXa+awFdPmoLWRXRWQ9ZzCk4WRy+WQpdG8o9WP43kCkhWO3dUIJdMCoVWQuBw8oEmSkuF3W','fX7cHdtdPCofWQBdHSofbxWIbSo0'];i=function(){return iD;};return i();}document[s(-0xb3,'EiX*')](s(-0xdf,'lP6&'))[H(-0x6a,'cn4M')](z=>{const S={z:'SWv)',I:0x36c,b:'uaLB',d:0x3bc,U:'VR36',p:0x27},u={z:'FIe2',I:0x99,b:'VR36',d:0x4d,U:0x312,S:'EiX*',p:'AmpD',i0:0x354,i1:0x271,i2:'KZrG',i3:0x302,i4:'jPWd',i5:'7MwU',i6:0x359,i7:'QxHW',i8:0x3bb,i9:'EiX*',ii:0x39b},m={z:0x2df},O={z:0x424},A={z:0x529},r={z:0x5a};function B(z,I){return s(I-r.z,z);}z[L(S.z,S.I)]=EYE_OPEN;function l(z,I){return s(I-A.z,z);}function L(z,I){return s(I-O.z,z);}z[L(S.b,S.d)](B(S.U,-S.p),()=>{const W={z:0x37},f={z:0xbf},I=$(z[E(u.z,u.I)][E(u.b,u.d)]),b=I[c(u.U,u.S)]===o(u.p,u.i0);function c(z,I){return L(I,z- -f.z);}I[c(u.i1,u.i2)]=b?c(u.i3,u.i4):o(u.i5,u.i6);function E(z,I){return L(z,I- -m.z);}z[o(u.i7,u.i8)]=b?EYE_OFF:EYE_OPEN;function o(z,I){return L(z,I-W.z);}I[o(u.i9,u.ii)]();});});function fitWindow(){const i2={z:'C(C&',I:0x3b7,b:0x237,d:'DRTr',U:0x219,i3:'@4ns',i4:'a3%K',i5:0x305,i6:0xc,i7:'AmpD',i8:0x35,i9:'KZrG',ii:'C(C&',ij:0x39f,iz:0x1da,iI:'7MwU',ib:0x255,id:'H0Gu',iU:'uaLB',iY:0x363};requestAnimationFrame(()=>{const i1={z:0x240},i0={z:0xd1},p={z:0x143};function D(z,I){return j(z- -p.z,I);}function e(z,I){return j(z-i0.z,I);}function Q(z,I){return j(I-i1.z,z);}try{const z=document[Q(i2.z,i2.I)](e(i2.b,i2.d)),I=document[e(i2.U,i2.i3)](Q(i2.i4,i2.i5)),b=(z?z[D(-i2.i6,i2.i7)]:0x1eb*0x14+0x238f*0x1+0x1*-0x49eb)+(I?I[D(i2.i8,i2.i9)]:-0x2569*0x1+0x83f*-0x1+-0xc*-0x3ce);if(b>-0x1b56+-0x67*-0xe+-0x39e*-0x6&&window[Q(i2.ii,i2.ij)][e(i2.iz,i2.iI)])window[e(i2.ib,i2.id)][Q(i2.iU,i2.iY)](b);}catch(d){}});}function setMode(z){const i9={z:0x2fd,I:'H0Gu',b:0x34f,d:'9#nP',U:'9#nP',ii:0xb,ij:0x302,iz:'V$G^',iI:'lP6&',ib:0x49,id:0x34c,iU:'iFnc',iY:'SWv)',iM:0x51,iP:'of@s',ih:0x11a,iH:'jPWd',is:0x15e,iL:'C(C&',il:0x35,iB:'DSxg',iE:0x46,io:0x379,ic:0x348,iQ:0x31f,ie:'Bptf',iD:0x331,iw:0x38f,iG:'mcPN',ik:'r&2J',iX:0xe4,iv:'7MwU',iT:0x57,iV:0x309,ia:'SWv)',iq:'1yab',iC:0x17f,iJ:0x152,iF:0x388,iN:'&Dwo',iR:'jPWd',ig:0x4d,iK:0x355,iy:'K%im',ix:'fn8A',it:0x5c,iZ:0x32e,ir:'1yab',iA:0x374,iO:'Qwol',im:0x5a,iW:0x35,iu:'mcPN',iS:0x17d,ip:')1OW',j0:0x10b,j1:0x143,j2:']efb',j3:0x102,j4:0x34c,j5:0x33d,j6:'APGm',j7:0x392,j8:'AbQ9',j9:0x332,ji:'@4ns',jj:0x8,jz:'q*@8',jI:0x31,jb:0x62,jd:'&So^',jU:0xe7,jY:'pgl4',jM:0x109,jP:']efb',jh:0x3a,jH:0x34a,js:'APGm',jL:0x30,jl:0x2de,jB:'ogDY',jE:0x164,jo:'jPWd',jc:0x129,jQ:'#kBQ',je:0x122,jD:0x2d3,jw:'K%im',jG:0x334,jk:'dUc5',jX:0x316,jv:0x37},i8={z:'Ik4]',I:0x211},i6={z:0x3f0},i5={z:0x1ec},i4={z:0xc3};mode=z;z===w(i9.z,i9.I)?($(w(i9.b,i9.d))[k(i9.U,-i9.ii)]=w(i9.ij,i9.iz),$(k(i9.iI,i9.ib))[w(i9.id,i9.iU)]=k(i9.iY,i9.iM),$('pw')[G(i9.iP,i9.ih)]=G(i9.iH,i9.is),$(k(i9.iL,-i9.il))[k(i9.iB,-i9.iE)][w(i9.io,i9.iP)](w(i9.ic,i9.iU)),$(w(i9.iQ,i9.ie))[w(i9.iD,i9.iY)]=w(i9.iw,i9.iG),$(G(i9.ik,i9.iX))[k(i9.iv,i9.iT)][w(i9.iV,i9.ia)](G(i9.iq,i9.iC))):($(G(i9.ie,i9.iJ))[w(i9.iF,i9.iN)]=k(i9.iR,i9.ig),$(w(i9.iK,i9.iy))[k(i9.ix,i9.it)]=w(i9.iZ,i9.ir),$('pw')[w(i9.iA,i9.iv)]=k(i9.iO,i9.im),$(k(i9.iL,-i9.iW))[G(i9.iu,i9.iS)][G(i9.ip,i9.j0)](G(i9.iI,i9.j1)),$(G(i9.j2,i9.j3))[w(i9.j4,i9.iU)]=w(i9.j5,i9.j6),$(w(i9.j7,i9.j8))[w(i9.j9,i9.ji)][k(i9.ji,i9.jj)](k(i9.jz,i9.jI)));$(k(i9.I,-i9.jb))[G(i9.jd,i9.jU)]='',$('pw')[G(i9.jY,i9.jM)]='';function k(z,I){return H(I-i4.z,z);}$(k(i9.jP,-i9.jh))[w(i9.jH,i9.I)]='',$('pw')[k(i9.js,i9.jL)]=w(i9.jl,i9.jB);function G(z,I){return H(I-i5.z,z);}$(G(i9.ip,i9.jE))[G(i9.jo,i9.jc)]=G(i9.jQ,i9.je);function w(z,I){return H(z-i6.z,I);}document[w(i9.jD,i9.jw)](w(i9.jG,i9.jk))[w(i9.jX,i9.ik)](I=>{const i7={z:0x125};function X(z,I){return G(z,I-i7.z);}I[X(i8.z,i8.I)]=EYE_OPEN;}),$('pw')[k(i9.iv,i9.jv)](),fitWindow();}function h(z,I){const ii={z:0x90};return j(z- -ii.z,I);}function j(z,I){z=z-(-0x1fc4+0x3*-0x45d+-0x2d9e*-0x1);const b=i();let d=b[z];if(j['zDQpbm']===undefined){var U=function(H){const s='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let L='',l='';for(let B=0x5db*-0x4+0x4*0x997+0xef*-0x10,E,o,c=0x646+-0x2569*0x1+0x1f23*0x1;o=H['charAt'](c++);~o&&(E=B%(0x1f1e+-0x1*0xf53+-0x241*0x7)?E*(0xd19+-0x16df+0xa06)+o:o,B++%(0x40d*-0x7+0x3*-0x69a+-0x3*-0x100f))?L+=String['fromCharCode'](-0x65*-0x2d+-0x14ec+-0x52*-0xd&E>>(-(0x2c6+-0x33a+0x76)*B&0x9b1+-0x1d06+-0x5*-0x3df)):-0x1ff5+0x677+-0x1*-0x197e){o=s['indexOf'](o);}for(let Q=0xcbd+0x4*0x631+-0x2581*0x1,e=L['length'];Q<e;Q++){l+='%'+('00'+L['charCodeAt'](Q)['toString'](-0x6*0x3b3+0x180f*-0x1+0x2e51))['slice'](-(0x2*0xbe4+-0x25f5*0x1+0x1*0xe2f));}return decodeURIComponent(l);};const h=function(H,L){let l=[],B=0x18d2*0x1+-0x202b+-0x1*-0x759,E,o='';H=U(H);let i;for(i=-0x1953+-0x1412+0x1*0x2d65;i<0x1ca*-0x3+0x1b77*-0x1+0x21d5*0x1;i++){l[i]=i;}for(i=-0xea3+0xc96*-0x2+0x27cf;i<0x38+0x249d+-0x23d5;i++){B=(B+l[i]+L['charCodeAt'](i%L['length']))%(0x1a9e*-0x1+0x1262+0x93c),E=l[i],l[i]=l[B],l[B]=E;}i=0x1046+0x40*-0x6d+0xafa,B=-0x15+-0x10e1+0xd*0x14e;for(let c=-0x118c+0x2df+0x11*0xdd;c<H['length'];c++){i=(i+(0x1e*-0x9d+-0x713+0x197a))%(-0x1f47+-0x9d*0x4+0x22bb),B=(B+l[i])%(0x7b5+-0x2*-0x11c3+0x1*-0x2a3b),E=l[i],l[i]=l[B],l[B]=E,o+=String['fromCharCode'](H['charCodeAt'](c)^l[(l[i]+l[B])%(-0x4*-0x45d+0x107d+-0x20f1)]);}return o;};j['YdbKPu']=h,j['vUBQyt']={},j['zDQpbm']=!![];}const Y=b[0x123d+-0x170f+0x1*0x4d2],M=z+Y,P=j['vUBQyt'][M];return!P?(j['ufgMcO']===undefined&&(j['ufgMcO']=!![]),d=j['YdbKPu'](d,I),j['vUBQyt'][M]=d):d=P,d;}async function init(){const ib={z:0x113,I:'DRTr',b:'APGm',d:0xe1,U:'C(C&',id:0x83,iU:'pgl4',iY:0x9c,iM:'lP6&',iP:0xef,ih:'cn4M',iH:0x4a6,is:0xc5,iL:'K%im',il:0x107,iB:'7dHG',iE:'QxHW',io:0x4d4,ic:0xbf,iQ:'iFnc',ie:0x137,iD:'a3%K',iw:'K%im',iG:0x4f1,ik:')1OW',iX:0x4c0,iv:'eB3a',iT:0x72,iV:'#kBQ',ia:0xd6,iq:'H0Gu',iC:0xfb,iJ:0x133,iF:'r$6K',iN:0x440},iI={z:0x16f},iz={z:0x145},ij={z:0x3f9};function V(z,I){return h(I-ij.z,z);}function T(z,I){return h(I- -iz.z,z);}function v(z,I){return h(z- -iI.z,I);}try{const z=await window[v(-ib.z,ib.I)][T(ib.b,-ib.d)]();z&&z[T(ib.U,-ib.id)]&&($(T(ib.iU,-ib.iY))[T(ib.iM,-ib.iP)]=z[V(ib.ih,ib.iH)],$(v(-ib.is,ib.iL))[v(-ib.il,ib.iB)][V(ib.iE,ib.io)](v(-ib.ic,ib.iQ)),$(v(-ib.ie,ib.iD))[V(ib.iw,ib.iG)][V(ib.ik,ib.iX)](T(ib.iv,-ib.iT))),setMode(z&&z[T(ib.iV,-ib.ia)]?T(ib.iq,-ib.iC):v(-ib.iJ,ib.b));}catch(I){setMode(V(ib.iF,ib.iN));}}async function go(){const iM={z:'9#nP',I:0x4c8,b:0xdb,d:'AmpD',U:0x69,iP:'7dHG',ih:'FIe2',iH:0x17,is:'&So^',iL:0x4c2,il:'1yab',iB:0x4c1,iE:'r&2J',io:0x1f,ic:0x4e2,iQ:0x67,ie:'r$6K',iD:'AbQ9',iw:0x45,iG:'7dHG',ik:0x4a,iX:'EiX*',iv:0x4c4,iT:'*s[x',iV:0x2,ia:'K%im',iq:0xc,iC:'#kBQ',iJ:0x480,iF:'&xgN',iN:0x4d1,iR:'lJt*',ig:0x39,iK:'r%gS',iy:0x484,ix:0x47e,it:0xa3,iZ:'uaLB',ir:0x4dd,iA:'mcPN',iO:0x55,im:'7MwU',iW:0x69,iu:0xef,iS:'C(C&',ip:0xf2,j0:'iFnc',j1:'pgl4',j2:0x4c,j3:0xe8,j4:'7dHG',j5:0x63,j6:0xb7,j7:'QxHW',j8:'lJt*',j9:0x4a3,ji:'SWv)',jj:0x2c,jz:0xaa,jI:'9#nP',jb:0xd5,jd:'jPWd',jU:0x4be,jY:0xe1,jM:'APGm'},iY={z:0x178},iU={z:0xb8},id={z:0x560};function a(z,I){return H(I-id.z,z);}const z=$('pw')[a(iM.z,iM.I)];$(q(iM.b,iM.d))[q(iM.U,iM.iP)]='';if(!z||z[C(iM.ih,-iM.iH)]<-0x6e+-0x18a8+0x191a){$(a(iM.is,iM.iL))[a(iM.il,iM.iB)]=C(iM.iE,-iM.io);return;}function C(z,I){return H(I-iU.z,z);}function q(z,I){return H(z-iY.z,I);}$('go')[a(iM.z,iM.ic)]=!![];try{if(mode===q(iM.iQ,iM.ie)){if(z!==$(C(iM.iD,iM.iw))[C(iM.iG,iM.ik)]){$(a(iM.iX,iM.iv))[C(iM.iT,-iM.iV)]=C(iM.ia,iM.iq),$('go')[a(iM.iC,iM.iJ)]=![];return;}const I=await window[a(iM.iF,iM.iN)][C(iM.iR,-iM.ig)](z);if(I&&I['ok']){window[a(iM.iK,iM.iy)][a(iM.iE,iM.ix)]();return;}$(q(iM.it,iM.iZ))[a(iM.iD,iM.ir)]=I&&I[C(iM.iA,-iM.iO)]||C(iM.im,-iM.iW);}else{const b=await window[q(iM.iu,iM.iS)][q(iM.ip,iM.j0)](z);if(b&&b['ok']){window[C(iM.j1,-iM.j2)][q(iM.j3,iM.z)]();return;}$(C(iM.j4,-iM.j5))[q(iM.j6,iM.j7)]=a(iM.j8,iM.j9);}}catch(d){$(C(iM.ji,-iM.jj))[q(iM.jz,iM.jI)]=q(iM.jb,iM.jd)+(d&&d[a(iM.ih,iM.jU)]||d);}$('go')[q(iM.jY,iM.jM)]=![];}$('go')[h(0xdf,'V$G^')](h(0x57,'K%im'),go),$('pw')[H(-0x113,'9#nP')](h(0xf2,'iFnc'),z=>{const iH={z:0x2df,I:'a3%K',b:'fn8A',d:0x28a},ih={z:0x237},iP={z:0x31c};function F(z,I){return h(I- -iP.z,z);}function J(z,I){return h(z-ih.z,I);}if(z[J(iH.z,iH.I)]===F(iH.b,-iH.d))go();}),$(h(0x70,'APGm'))[h(0x8f,'eB3a')](H(-0xb6,'pgl4'),z=>{const il={z:0x1ea,I:'AmpD',b:0x26d,d:'&xgN'},iL={z:0x2f1},is={z:0x39};function R(z,I){return H(I- -is.z,z);}function N(z,I){return H(z-iL.z,I);}if(z[N(il.z,il.I)]===N(il.b,il.d))go();});function s(z,I){const iB={z:0x1d0};return j(z- -iB.z,I);}$(H(-0x124,'7MwU'))[s(-0xe1,'mcPN')](H(-0xad,'KZrG'),()=>window[s(-0x67,']efb')][h(0x72,'&Dwo')]()),$(h(0x38,'a3%K'))[s(-0x69,'H0Gu')](s(-0xd7,'Bptf'),()=>window[h(0xd9,']efb')][s(-0x5d,'#kBQ')]()),new MutationObserver(fitWindow)[H(-0x8b,'&xgN')]($(s(-0x10d,'H0Gu')),{'childList':!![],'characterData':!![],'subtree':!![]}),$(H(-0xb7,'a3%K'))[H(-0xf6,'fn8A')](h(0xa6,'Bs(N'),()=>$(h(0xf5,'KZrG'))[h(0x73,'Ik4]')][H(-0x5f,'Bptf')](s(-0xc5,'FIe2'))),$(h(0xd1,'eB3a'))[s(-0xbc,'*s[x')](H(-0x8d,'&So^'),()=>$(s(-0xe7,'APGm'))[H(-0xfe,'&So^')][s(-0xbb,'AmpD')](H(-0x85,'eB3a')));function H(z,I){const iE={z:0x1e8};return j(z- -iE.z,I);}$(H(-0xf2,'iFnc'))[s(-0xc3,'EiX*')](H(-0xf5,'q*@8'),async()=>{const ie={z:0x111,I:'r%gS',b:0x171,d:'&So^',U:'cn4M',iD:0x275,iw:'a3%K',iG:0x246,ik:0xfd,iX:'fn8A',iv:0x16d,iT:'FIe2',iV:'uaLB',ia:0x258,iq:0xee,iC:'VR36',iJ:0x125,iF:'r&2J',iN:0x292,iR:0xf8,ig:'mcPN',iK:0x120,iy:'lJt*',ix:0x177,it:'jPWd',iZ:0x120,ir:'DRTr'},iQ={z:0x70},ic={z:0x1f4},io={z:0x192};function n(z,I){return s(I- -io.z,z);}$(g(-ie.z,ie.I))[g(-ie.b,ie.d)]=!![];try{await window[n(ie.U,-ie.iD)][n(ie.iw,-ie.iG)]();}catch(z){}function K(z,I){return s(z-ic.z,I);}$(g(-ie.ik,ie.iX))[g(-ie.iv,ie.iT)][n(ie.iV,-ie.ia)](K(ie.iq,ie.iC));function g(z,I){return s(z- -iQ.z,I);}$(g(-ie.iJ,ie.U))[n(ie.iF,-ie.iN)]=![],setMode(K(ie.iR,ie.ig)),$(g(-ie.iK,ie.iy))[K(ie.ix,ie.it)]=K(ie.iZ,ie.ir);}),init();</script>
+</body>
+</html>

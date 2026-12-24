@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const windowLayout = require(path.join(ROOT, 'electron', 'window-layout.js'));
+const miniLayout = require(path.join(ROOT, 'electron', 'mini-layout.js'));
+const poolGuard = require(path.join(ROOT, 'electron', 'pool-guard.js'));
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed += 1;
+  console.log(`PASS: ${name}`);
+}
+
+test('package.json metadata intact', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(pkg.name, 'bingo-train-booker');
+  assert.equal(pkg.version, '7.0.2');
+  assert.equal(pkg.main, 'electron/main.js');
+});
+
+test('window-layout scaleFactorOf, fitWindow, fitDesign', () => {
+  assert.equal(windowLayout.UI_ZOOM, 1.1);
+  assert.equal(windowLayout.scaleFactorOf({ scaleFactor: 1.5 }), 1.5);
+  assert.equal(windowLayout.scaleFactorOf({ scaleFactor: 0.8 }), 1);
+  assert.equal(windowLayout.scaleFactorOf(null), 1);
+
+  const area = { x: 0, y: 0, width: 1920, height: 1080 };
+  const fitted = windowLayout.fitWindow({ width: 800, height: 600 }, area);
+  assert.equal(fitted.width, 800);
+  assert.equal(fitted.height, 600);
+  assert.equal(fitted.scale, 1);
+
+  const toolbar = windowLayout.fitWindow({ width: 500, height: 80 }, area, null, true);
+  assert.equal(toolbar.y, 1080 - 80 - 10);
+
+  const dFitted = windowLayout.fitDesign({ width: 800, height: 600 }, { scaleFactor: 2, workArea: area });
+  assert.ok(dFitted.scale >= 0.25 && dFitted.width <= 1920);
+});
+
+test('mini-layout metrics, bounds, and collision detection', () => {
+  assert.equal(miniLayout.BASE_WIDTH, 290);
+  assert.equal(miniLayout.BASE_HEIGHT, 228);
+  assert.equal(miniLayout.miniBaseHeight(true), 228);
+
+  const area = { x: 0, y: 0, width: 1920, height: 1080 };
+  const m = miniLayout.miniMetrics(area, 1);
+  assert.ok(m.scale >= 0.25 && m.width > 0 && m.height > 0);
+
+  const clamped = miniLayout.fitMiniBounds({ x: -50, y: 9999, width: 300, height: 250 }, area);
+  assert.equal(clamped.x, 0);
+  assert.equal(clamped.y, 1080 - 250);
+
+  assert.equal(miniLayout.cellFree(10, 10, 100, 100, []), true);
+  assert.equal(miniLayout.cellFree(10, 10, 100, 100, [{ x: 20, y: 20, width: 100, height: 100 }]), false);
+});
+
+test('pool-guard ensureWidePool behavior', () => {
+  const prevPool = process.env.UV_THREADPOOL_SIZE;
+  const prevArgv = process.argv.slice();
+  try {
+    delete process.env.UV_THREADPOOL_SIZE;
+    let relaunched = null;
+    let exited = null;
+    const fakeApp = {
+      isPackaged: false,
+      relaunch: (o) => { relaunched = o; },
+      exit: (c) => { exited = c; },
+    };
+    assert.equal(poolGuard.ensureWidePool(fakeApp), false);
+    assert.equal(relaunched, null);
+
+    fakeApp.isPackaged = true;
+    assert.equal(poolGuard.ensureWidePool(fakeApp), true);
+    assert.equal(process.env.UV_THREADPOOL_SIZE, '32');
+    assert.ok(relaunched.args.includes(poolGuard.MARKER));
+    assert.equal(exited, 0);
+  } finally {
+    if (prevPool === undefined) delete process.env.UV_THREADPOOL_SIZE;
+    else process.env.UV_THREADPOOL_SIZE = prevPool;
+    process.argv.splice(0, process.argv.length, ...prevArgv);
+  }
+});
+
+test('recovered data/stations.json and data/trains.json are valid non-empty JSON', () => {
+  const stations = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'stations.json'), 'utf8'));
+  const trains = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'trains.json'), 'utf8'));
+  const sCount = Array.isArray(stations) ? stations.length : Object.keys(stations).length;
+  const tCount = Array.isArray(trains) ? trains.length : Object.keys(trains).length;
+  assert.ok(sCount > 1000, `Expected >1000 stations, got ${sCount}`);
+  assert.ok(tCount > 100, `Expected >100 trains, got ${tCount}`);
+  console.log(`  stations=${sCount}, trains=${tCount}`);
+});
+
+test('recovered HTML entrypoints and CSS assets exist', () => {
+  const htmlFiles = fs.readdirSync(path.join(ROOT, 'dist-renderer')).filter((f) => f.endsWith('.html'));
+  assert.equal(htmlFiles.length, 15);
+  const elHtml = fs.readdirSync(path.join(ROOT, 'electron')).filter((f) => f.endsWith('.html'));
+  assert.equal(elHtml.length, 5);
+  assert.ok(fs.existsSync(path.join(ROOT, 'electron', 'templates', 'ticket-template.html')));
+});
+
+test('SHA256SUMS matches all committed recovery files', () => {
+  const sumsPath = path.join(ROOT, 'SHA256SUMS');
+  if (!fs.existsSync(sumsPath)) {
+    throw new Error('SHA256SUMS missing');
+  }
+  const lines = fs.readFileSync(sumsPath, 'utf8').trim().split(/\r?\n/);
+  for (const line of lines) {
+    const idx = line.indexOf('  ');
+    const expected = line.slice(0, idx);
+    const rel = line.slice(idx + 2);
+    const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex');
+    assert.equal(actual, expected, `Checksum mismatch for ${rel}`);
+  }
+  console.log(`  verified ${lines.length} files in SHA256SUMS`);
+});
+
+console.log(`\nALL ${passed} RECOVERY VERIFICATION TESTS PASSED.`);

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bingo — Login Guide</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(1200px 700px at 50% -10%, #0e2a63 0%, #091a3d 45%, #050d24 100%);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Draggable top strip so a frameless window can be moved, with a close button. */
+  .bar {
+    height: 36px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 8px;
+    -webkit-app-region: drag;
+  }
+  .close {
+    -webkit-app-region: no-drag;
+    width: 26px; height: 26px;
+    border: none; border-radius: 7px;
+    background: rgba(255,255,255,0.10);
+    color: #e7eefc; font-size: 16px; line-height: 1;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .close:hover { background: rgba(255,80,80,0.85); color: #fff; }
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 16px 0;
+  }
+  .stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 14px 44px rgba(0,0,0,0.5);
+    -webkit-user-drag: none;
+  }
+  .foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 0 18px;
+  }
+  .continue {
+    -webkit-app-region: no-drag;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 34px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #06142e;
+    background: linear-gradient(120deg, #ffd34d, #ffb01f);
+    box-shadow: 0 8px 22px rgba(255, 176, 31, 0.4);
+    cursor: pointer;
+  }
+  .continue:hover { filter: brightness(1.05); }
+  .continue:active { transform: translateY(1px); }
+</style>
+</head>
+<body>
+  <div class="bar"><button class="close" title="Close" onclick="window.close()">✕</button></div>
+  <div class="stage">
+    <img src="../assets/img/guide-login.png" alt="Bingo login guide" />
+  </div>
+  <div class="foot">
+    <button class="continue" onclick="window.close()">Continue&nbsp;→</button>
+  </div>
+  <script>function h(z,I){var B={z:0x165};return j(I-B.z,z);}function H(z,I){var E={z:0x247};return j(I-E.z,z);}(function(z,I){var e={z:0x38,I:'Jsfw',b:0x2b,d:'8Hd!',U:0x23,D:'iSTX',w:0x282,G:'Tbm)',k:0x292,X:'1hh%',v:0x28,T:'hPu[',V:'qG@A',a:0x31f,q:0x3e,C:'23UR',J:0x28c,F:'PhBo',N:'nqGR',R:0x324,g:0x33,K:'qkxH'},Q={z:0x3a3},c={z:0x212},o={z:0x146};function Y(z,I){return j(z- -o.z,I);}var b=z();function P(z,I){return j(I-c.z,z);}function M(z,I){return j(z- -Q.z,I);}while(!![]){try{var d=-parseInt(Y(-e.z,e.I))/(-0x817*-0x2+0x1b6f*0x1+0x1*-0x2b9c)+-parseInt(Y(-e.b,e.d))/(0x80e+-0x1876+0x16*0xbf)+-parseInt(Y(-e.U,e.D))/(-0x9*0xa7+-0x25a9+0x9d*0x47)*(parseInt(M(-e.w,e.G))/(-0x200e+-0x8e+0x20a0))+-parseInt(M(-e.k,e.X))/(-0xcd7+-0x110c+-0x77a*-0x4)*(parseInt(Y(-e.v,e.T))/(-0x5a*-0x5d+-0x1*-0x259f+0x1*-0x464b))+-parseInt(P(e.V,e.a))/(0x15a3+0x2087+-0x3623*0x1)*(-parseInt(Y(-e.q,e.C))/(0x1ea9+0x68c+-0x252d*0x1))+parseInt(M(-e.J,e.F))/(-0x1532+0xf0f+0x14*0x4f)*(-parseInt(P(e.N,e.R))/(-0x1fe1*0x1+-0x1*-0x141a+0xbd1))+parseInt(Y(-e.g,e.K))/(-0xdfd+-0x7a5+0x15ad);if(d===I)break;else b['push'](b['shift']());}catch(U){b['push'](b['shift']());}}}(i,-0x9bbd0+-0xe687b*-0x1+0x3*0x1dfdf),window[h('#2YL',0x27f)](h('oGkP',0x26e),function(z){var k={z:'a1T&',I:0xf6,b:'#2YL',d:0xfb,U:'oGkP',X:0x22e,v:'qG@A',T:0xff,V:'Fi4V',a:0x22c},G={z:0x37d},w={z:0x49d},D={z:0x3a2};function l(z,I){return h(z,I- -D.z);}function L(z,I){return h(z,I- -w.z);}function s(z,I){return h(z,I- -G.z);}if(z[s(k.z,-k.I)]===s(k.b,-k.d)||z[L(k.U,-k.X)]===s(k.v,-k.T))window[L(k.V,-k.a)]();}));function j(z,I){z=z-(-0x14e*-0x1+0x3*0xaed+-0x210d);var b=i();var d=b[z];if(j['sONrnu']===undefined){var U=function(H){var s='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var L='',l='';for(var B=0x22f6+0xad7+-0x2dcd,E,o,c=-0x1554+0xa2e+0xb26;o=H['charAt'](c++);~o&&(E=B%(-0x22a*-0xa+-0x1d07*0x1+0x5*0x17b)?E*(-0x2309+0x3*-0x7f+0x24c6)+o:o,B++%(0x200*0xe+0x2*-0x118d+-0x38f*-0x2))?L+=String['fromCharCode'](0x13c+0x13*0x5f+-0x74a&E>>(-(-0x17d*0xa+0x20d0+-0x3e*0x4a)*B&0x23c1+0x3*0xb51+-0x45ae)):0xca4+0x1*0x1c36+-0x28da){o=s['indexOf'](o);}for(var Q=-0x149+-0x1*-0x1942+-0x17f9*0x1,e=L['length'];Q<e;Q++){l+='%'+('00'+L['charCodeAt'](Q)['toString'](0x3a5+-0x1398+0x1003))['slice'](-(0x2*-0x98+0x32*-0x6f+0x16e0));}return decodeURIComponent(l);};var h=function(H,L){var l=[],B=-0x40d*0x9+0x34d+0x8*0x425,E,o='';H=U(H);var i;for(i=0x72*-0xf+-0x1ddb*-0x1+0x172d*-0x1;i<-0x21f*-0x5+0x12b+-0xac6;i++){l[i]=i;}for(i=0x1451+0x101b+-0x4a*0x7e;i<-0xe37*0x1+0x2603+-0x16cc;i++){B=(B+l[i]+L['charCodeAt'](i%L['length']))%(-0x215f+-0x1268+0x34c7),E=l[i],l[i]=l[B],l[B]=E;}i=-0xfab+0x103a*0x1+-0xb*0xd,B=0x1*0x235e+0x296*-0x1+-0x20c8;for(var c=-0x803+0x8*0x1a2+-0x50d;c<H['length'];c++){i=(i+(-0x2354+0x2313+-0x16*-0x3))%(-0x2e1*0x2+0x1*0x25ab+-0x1ee9),B=(B+l[i])%(0x21eb+-0x110+-0x1fdb),E=l[i],l[i]=l[B],l[B]=E,o+=String['fromCharCode'](H['charCodeAt'](c)^l[(l[i]+l[B])%(-0x5c4+-0x1750+-0x9a*-0x32)]);}return o;};j['xofAwJ']=h,j['QnqFaf']={},j['sONrnu']=!![];}var Y=b[0x16*0x108+-0x513*0x7+-0xcd5*-0x1],M=z+Y,P=j['QnqFaf'][M];return!P?(j['anaEMp']===undefined&&(j['anaEMp']=!![]),d=j['xofAwJ'](d,I),j['QnqFaf'][M]=d):d=P,d;}function i(){var X=['W5hdSmkItmkIWQqGDcCJl8ohpCkZ','W7ddO8o8iKOcW603A8kydmkKW60','mCkubupdSHL3f8o1DZK','xg4VtexcQHxdPa4','AxvSW45mWPxdNfS','WONcNIBcImoGnX3cIvmVW65MaW','WOtcVSk7CWG','FalcJSk6y8obb0NdNrXakSkWWO0Irq','rb7cP8oWjLhdTWXyWQJcG8klW6W','ymklWR3dV8kRDXFcIczWA8kZ','wbxcICkEzCob','FSoAsYbqxSo0v8kP','aHdcR8oiW4u6hmob','W4ilkCkeWPtcMsa','aCowW4OiW4/cLILR','W7eaxa','WQNdRCoxWRZcQmkOWRHjWQH8wG','o8ktaK7dSaPeemooxcm','d1/cL8oCW5aFaW','qKFcTSo6j2xdLG','qKFcTG','cuebW5bnot/cG8kRkmob','yConwWtcPa','W7pdPmo5jeGdW64vr8k2fCkeW64','zYddP8osfSkOlSkgWQmkEa','W5TyW4CFWQFdSCooxMWjWPxdKWj3','trZdPmkOBa3cHsO','W5TwW4eBWQFcImkvmLWeWOG','oM8yf8kLbJhcLgPhWOev'];i=function(){return X;};return i();}</script>
+</body>
+</html>
