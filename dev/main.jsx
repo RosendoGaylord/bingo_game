@@ -37,16 +37,26 @@ function DevShell() {
   const current = PAGES.find(([key]) => key === active) || PAGES[0];
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100vh',
+        overflow: 'hidden',
+        fontFamily: 'Inter, system-ui, sans-serif',
+      }}
+    >
       <nav
         style={{
           display: 'flex',
           flexWrap: 'wrap',
+          flexShrink: 0,
           gap: 6,
           padding: '8px 12px',
           background: '#111827',
           color: '#f9fafb',
           alignItems: 'center',
+          zIndex: 9999,
         }}
       >
         <strong style={{ marginRight: 8 }}>OFFLINE MOCK IPC</strong>
@@ -68,7 +78,9 @@ function DevShell() {
           </button>
         ))}
       </nav>
-      <main>{current[2]()}</main>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', position: 'relative' }}>
+        {current[2]()}
+      </div>
     </div>
   );
 }

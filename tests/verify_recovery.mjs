@@ -132,6 +132,7 @@ test('docs and reconstructed components exist', () => {
     'src/components/BrowserIcons.jsx',
     'src/components/ConfirmModal.jsx',
     'src/components/DailyPassModal.jsx',
+    'src/components/StationAutocomplete.jsx',
     'src/components/Toast.jsx',
     'src/pages/HistoryPage.jsx',
     'src/pages/LicensePage.jsx',
@@ -150,7 +151,7 @@ test('docs and reconstructed components exist', () => {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing reconstructed module: ${rel}`);
   }
   const devFiles = [
-    'vite.config.js',
+    'dev/vite.config.js',
     'dev/package.json',
     'dev/index.html',
     'dev/main.jsx',

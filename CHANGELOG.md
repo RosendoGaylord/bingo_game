@@ -1,5 +1,12 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — Verified Vite Production Build, 12/12 Offline UI Check & CI Integration (`recovery/source-reconstruction`, 2026-12-24)
+- Moved Vite config to `dev/vite.config.js`, linked recovered CSS stylesheets and logo favicon in `dev/index.html`, and switched `dev/main.jsx` to a flex-column viewport shell (fixes bottom footer clipping and nested `<main>`).
+- Verified clean Vite production build (`dev/package-lock.json` committed): `46 modules transformed`, `392.40 kB` (`gzip: 116.78 kB`), `0` warnings/errors.
+- Added automated `cd dev && npm ci && npm run build` step to `.github/workflows/verify-recovery.yml`.
+- Verified **12/12** reconstructed pages render with zero crashes or broken `<img>` tags in headless browser preview (synthetic mock IPC).
+- Extracted reusable `src/components/StationAutocomplete.jsx` from `new-ticket-BOau84yt.js` (**20** clean `src/` modules total).
+
 ## `7.0.2` — Large Bundle Analysis, `TokensPage` & Offline Vite Dev Harness (`recovery/source-reconstruction`, 2026-12-24)
 - Completed programmatic import, function, and `window.api` dependency analysis of all 4 large bundles in `docs/LARGE_BUNDLES_MAP.md`.
 - Reconstructed `tokens-8kiGhzpe.js` (`573` lines, `30` IPC calls) into `src/pages/TokensPage.jsx` (**19 of 22** renderer bundles now reconstructed).

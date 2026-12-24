@@ -26,3 +26,8 @@ jobs:
           done
       - name: Run automated recovery verification suite
         run: node tests/verify_recovery.mjs
+      - name: Install renderer dev harness deps and run Vite production build
+        working-directory: dev
+        run: |
+          npm ci
+          npm run build
