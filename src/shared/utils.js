@@ -79,6 +79,39 @@ export function buildWatermarkDataUrl(
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+export const CLOCK_OFFSET_START_SEC = 52;
+export const CLOCK_OFFSET_END_SEC = 59;
+
+/**
+ * Faithful recovery of helper f(I) from utils-BuJuS_Iz.js (lines 81-103).
+ * Preserved verbatim for Recovery First fidelity.
+ */
+export function adjustBookingClock(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return date;
+  }
+  const hour = date.getHours();
+  if (hour !== 8 && hour !== 10 && hour !== 11) {
+    return date;
+  }
+  const minute = date.getMinutes();
+  if (minute === 0) {
+    return date;
+  }
+  if (minute === 1 && date.getSeconds() < 30) {
+    const span = CLOCK_OFFSET_END_SEC - CLOCK_OFFSET_START_SEC + 1;
+    const adjusted = new Date(date.getTime());
+    adjusted.setMinutes(
+      0,
+      CLOCK_OFFSET_START_SEC + Math.floor((date.getSeconds() * span) / 30),
+      date.getMilliseconds(),
+    );
+    return adjusted;
+  }
+  const deltaSec = minute === 1 ? 30 : 40;
+  return new Date(date.getTime() - deltaSec * 1000);
+}
+
 export function formatIstTimestamp(unixSeconds) {
   const n = Number(unixSeconds);
   if (!Number.isFinite(n) || n <= 0) return '';

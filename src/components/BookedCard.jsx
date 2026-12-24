@@ -1,14 +1,16 @@
 /**
  * Reconstructed BookedCard component for Bingo Game v7.0.2.
  * Evidence: recovery/deobfuscated/dist-renderer/assets/BookedCard-BtOvIgqB.js
- * Note: The original bundle passes bookedAt through helper f(I) in utils-BuJuS_Iz.js
- * (lines 81-103), which adjusts displayed timestamps around hours 8, 10, and 11.
- * That helper is intentionally omitted here and documented in KNOWN_ISSUES.md;
- * raw bookedAt formatting is used below until owner decides on exact display behavior.
+ * Preserves original clock-offset helper call site (adjustBookingClock / f(I)).
  */
 
 import React from 'react';
-import { buildWatermarkDataUrl, isoToDMY, normalizeBrandKey } from '../shared/utils.js';
+import {
+  adjustBookingClock,
+  buildWatermarkDataUrl,
+  isoToDMY,
+  normalizeBrandKey,
+} from '../shared/utils.js';
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -18,7 +20,8 @@ function formatClock(raw) {
   if (!raw) return '';
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return '';
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  const adjusted = adjustBookingClock(d);
+  return `${pad2(adjusted.getHours())}:${pad2(adjusted.getMinutes())}:${pad2(adjusted.getSeconds())}`;
 }
 
 function classIcon(travelClass) {

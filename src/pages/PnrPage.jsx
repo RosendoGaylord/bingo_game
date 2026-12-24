@@ -2,13 +2,16 @@
  * Reconstructed PNR summary page for Bingo Game v7.0.2.
  * Evidence: recovery/deobfuscated/dist-renderer/assets/pnr-BSkpkp-N.js
  * IPC contract: window.api.pnr.{getData, close}, window.api.openExternal
- * Note: The original bundle passes the clock through helper f(I) in utils-BuJuS_Iz.js
- * (lines 81-103), which adjusts displayed timestamps around hours 8, 10, and 11.
- * That helper is intentionally omitted here and documented in KNOWN_ISSUES.md.
+ * Preserves original clock-offset helper call site (adjustBookingClock / f(I)).
  */
 
 import React, { useEffect, useState } from 'react';
-import { buildWatermarkDataUrl, isoToDMY, normalizeBrandKey } from '../shared/utils.js';
+import {
+  adjustBookingClock,
+  buildWatermarkDataUrl,
+  isoToDMY,
+  normalizeBrandKey,
+} from '../shared/utils.js';
 
 function methodLabel(method) {
   switch (method) {
@@ -196,7 +199,7 @@ export default function PnrPage() {
             <span className="material-icons">schedule</span>
           </div>
           <div>
-            <div className="pnr-time-value">{formatTime(now)}</div>
+            <div className="pnr-time-value">{formatTime(adjustBookingClock(now))}</div>
             <div className="pnr-time-sub">{todayFormatted}</div>
           </div>
         </div>
