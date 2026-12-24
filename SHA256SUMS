@@ -294,7 +294,7 @@ a8d4ceb43b8ae6d52a1e8659dfae311d703a554874eb8beae4e5c2f511bd0a94  ./electron/poo
 7a03b5f7e54f07fa0e89c95123d460761e6db55fa09ff21bae8249867b59dd55  ./electron/window-layout.js
 556338a47dd48eee949230ed99991d7bfb3570c0ebd3cdca8114133f4d4f1042  ./.github/workflows/verify-recovery.yml
 4557d3c3e2022444a093bbe521facd49fc6b127922c1a1e2c8e279a036689f55  ./.github/workflows/windows-shell-build.yml
-67190af2b8317760158f7685e0d56ada67bf041265ad2c8766de052c2ac521a7  ./.gitignore
+d97f0d621fb9b7d4a06d52971eff5c917c3949ddd8a0c92347e6770cffca20f8  ./.gitignore
 110a019dd24b1c2cf0d4bfb55bf32c23a545a56f2aa394bd3cab3896be7b0d1f  ./HANDOFF.md
 71c834c73d61c8833857216d1a5eea7afee823e7e1b1f50531c48c7917d9f44d  ./KNOWN_ISSUES.md
 535098f3a7eccb2e85754047da819f31af4351c3ec58d12dd496f70262edf033  ./out/renderer-dev/assets/BookedCard-Bkca7YIZ.css

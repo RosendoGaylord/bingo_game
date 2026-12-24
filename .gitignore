@@ -1,7 +1,9 @@
 node_modules/
 dist/
 out/
-build/
+build/*
+!build/shell-package.json
+!build/electron-builder.reconstructed.yml
 .env
 *.exe
 !assets/cleaner/**/*.exe

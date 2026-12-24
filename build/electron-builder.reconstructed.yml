@@ -1,0 +1,34 @@
+appId: com.bingo.trainbooker.recovery.shell
+productName: "Bingo Game (Incomplete Shell)"
+artifactName: "Bingo-Shell-Incomplete-${version}-${os}-${arch}.${ext}"
+asar: true
+asarUnpack:
+  - "assets/tls/**/*"
+  - "assets/cleaner/**/*"
+  - "captcha/models/**/*"
+files:
+  - "src/main/**/*"
+  - "electron/pool-guard.js"
+  - "electron/window-layout.js"
+  - "electron/mini-layout.js"
+  - "electron/layout-preload.js"
+  - "electron/camoufox-esm.js"
+  - "recovery/deobfuscated/electron/preload.js"
+  - "dist-renderer/**/*"
+  - "data/stations.json"
+  - "data/trains.json"
+  - "package.json"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  verifyUpdateCodeSignature: false
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerSidebar: null
+publish: null
