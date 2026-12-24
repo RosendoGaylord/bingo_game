@@ -122,16 +122,27 @@ test('docs and reconstructed components exist', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'IPC_CONTRACT.md')));
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'ARCHITECTURE.md')));
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'COMPLETE_INVENTORY.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'MAIN_JSC_ANALYSIS.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'LARGE_BUNDLES_MAP.md')));
   const srcFiles = [
     'src/shared/utils.js',
     'src/shared/community.js',
     'src/components/BookedCard.jsx',
+    'src/components/BrowserIcons.jsx',
     'src/components/ConfirmModal.jsx',
+    'src/components/DailyPassModal.jsx',
     'src/components/Toast.jsx',
     'src/pages/HistoryPage.jsx',
     'src/pages/LicensePage.jsx',
+    'src/pages/NewsPage.jsx',
+    'src/pages/OpenTicketPage.jsx',
+    'src/pages/PaymentPage.jsx',
     'src/pages/PnrPage.jsx',
     'src/pages/PremiumPassPage.jsx',
+    'src/pages/ProfilePage.jsx',
+    'src/pages/ProxyPage.jsx',
+    'src/pages/ToolbarPage.jsx',
+    'src/pages/TransferPage.jsx',
   ];
   for (const rel of srcFiles) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing reconstructed module: ${rel}`);
@@ -174,6 +185,25 @@ test('reconstructed src/shared/utils.js helpers work correctly', () => {
   assert.ok(ist.endsWith('IST'), `Expected IST suffix, got ${ist}`);
   assert.equal(utils.formatIstTimestamp(0), '');
   assert.equal(utils.formatIstTimestamp('nope'), '');
+
+  // Unit tests for restored original clock-offset helper f(I)
+  const nonTarget = new Date(2026, 0, 1, 9, 1, 10, 0);
+  assert.equal(utils.adjustBookingClock(nonTarget), nonTarget);
+  const minZero = new Date(2026, 0, 1, 10, 0, 15, 0);
+  assert.equal(utils.adjustBookingClock(minZero), minZero);
+  const early8 = utils.adjustBookingClock(new Date(2026, 0, 1, 8, 1, 0, 0));
+  assert.equal(early8.getMinutes(), 0);
+  assert.equal(early8.getSeconds(), 52);
+  const mid10 = utils.adjustBookingClock(new Date(2026, 0, 1, 10, 1, 15, 0));
+  assert.equal(mid10.getMinutes(), 0);
+  assert.equal(mid10.getSeconds(), 56);
+  const late11 = utils.adjustBookingClock(new Date(2026, 0, 1, 11, 1, 45, 0));
+  assert.equal(late11.getMinutes(), 1);
+  assert.equal(late11.getSeconds(), 15);
+  const min2 = utils.adjustBookingClock(new Date(2026, 0, 1, 10, 2, 0, 0));
+  assert.equal(min2.getMinutes(), 1);
+  assert.equal(min2.getSeconds(), 20);
+  assert.equal(utils.adjustBookingClock('bad'), 'bad');
 });
 
 test('binary assets (TLS DLLs, CAPTCHA models, .NET 8.0.34 Cleaner) exist', () => {

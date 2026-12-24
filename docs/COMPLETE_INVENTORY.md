@@ -43,25 +43,25 @@ All HTML entrypoints (`15` files under `dist-renderer/*.html`), stylesheets (`di
 | `community-B9iTvd_q.js` | 517 B | (shared) | Deobfuscated + Reconstructed | `src/shared/community.js` |
 | `ConfirmModal-EtDiMLBr.js` | 712 B | (shared) | Deobfuscated + Reconstructed | `src/components/ConfirmModal.jsx` |
 | `Toast-nP0cAXBI.js` | 1.1 KB | (shared) | Deobfuscated + Reconstructed | `src/components/Toast.jsx` |
-| `utils-BuJuS_Iz.js` | 3.0 KB | (shared) | Deobfuscated + Reconstructed (partial) | `src/shared/utils.js` (helper `f(I)` omitted — see §7) |
+| `utils-BuJuS_Iz.js` | 3.0 KB | (shared) | Deobfuscated + Reconstructed | `src/shared/utils.js` (includes restored `adjustBookingClock` / `f(I)`) |
 | `premium-pass-YdpE4ty9.js` | 1.6 KB | `premium-pass.html` | Deobfuscated + Reconstructed | `src/pages/PremiumPassPage.jsx` |
 | `license-g2FcGENn.js` | 3.0 KB | `license.html` | Deobfuscated + Reconstructed | `src/pages/LicensePage.jsx` |
-| `pnr-BSkpkp-N.js` | 6.4 KB | `pnr.html` | Deobfuscated + Reconstructed (partial) | `src/pages/PnrPage.jsx` (raw clock; `f(I)` omitted — see §7) |
-| `BookedCard-BtOvIgqB.js` | 7.0 KB | (shared) | Deobfuscated + Reconstructed (partial) | `src/components/BookedCard.jsx` (raw clock; `f(I)` omitted — see §7) |
+| `pnr-BSkpkp-N.js` | 6.4 KB | `pnr.html` | Deobfuscated + Reconstructed | `src/pages/PnrPage.jsx` (calls `adjustBookingClock`) |
+| `BookedCard-BtOvIgqB.js` | 7.0 KB | (shared) | Deobfuscated + Reconstructed | `src/components/BookedCard.jsx` (calls `adjustBookingClock`) |
 | `history-BH_ggK_o.js` | 7.1 KB | `history.html` | Deobfuscated + Reconstructed | `src/pages/HistoryPage.jsx` |
-| `transfer-iQ3ZTvl9.js` | 8.2 KB | `transfer.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `DailyPassModal-D7l8B_YR.js` | 9.8 KB | (shared) | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `news-yFPlL3wC.js` | 11 KB | `news.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `proxy-mrYiIsn3.js` | 13 KB | `proxy.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `profile-H13IExZy.js` | 14 KB | `profile.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `BrowserIcons-BYfdJ6b1.js` | 16 KB | (shared) | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `toolbar-BGge-vUs.js` | 20 KB | `toolbar.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `payment-BpV8tT7T.js` | 26 KB | `payment.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `open-ticket-BW2IrsRb.js` | 30 KB | `open-ticket.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `tokens-8kiGhzpe.js` | 32 KB | `tokens.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `new-ticket-BOau84yt.js` | 43 KB | `new-ticket.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `pnr-ai-BZ7Hy7OG.js` | 157 KB | `pnr-ai.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
-| `mini-DgjoUSrK.js` | 178 KB | `mini.html` | Deobfuscated (Reference) | Pending clean-room reconstruction |
+| `transfer-iQ3ZTvl9.js` | 8.2 KB | `transfer.html` | Deobfuscated + Reconstructed | `src/pages/TransferPage.jsx` |
+| `DailyPassModal-D7l8B_YR.js` | 9.8 KB | (shared) | Deobfuscated + Reconstructed | `src/components/DailyPassModal.jsx` |
+| `news-yFPlL3wC.js` | 11 KB | `news.html` | Deobfuscated + Reconstructed | `src/pages/NewsPage.jsx` |
+| `proxy-mrYiIsn3.js` | 13 KB | `proxy.html` | Deobfuscated + Reconstructed | `src/pages/ProxyPage.jsx` |
+| `profile-H13IExZy.js` | 14 KB | `profile.html` | Deobfuscated + Reconstructed | `src/pages/ProfilePage.jsx` |
+| `BrowserIcons-BYfdJ6b1.js` | 16 KB | (shared) | Deobfuscated + Reconstructed | `src/components/BrowserIcons.jsx` |
+| `toolbar-BGge-vUs.js` | 20 KB | `toolbar.html` | Deobfuscated + Reconstructed | `src/pages/ToolbarPage.jsx` |
+| `payment-BpV8tT7T.js` | 26 KB | `payment.html` | Deobfuscated + Reconstructed | `src/pages/PaymentPage.jsx` |
+| `open-ticket-BW2IrsRb.js` | 30 KB | `open-ticket.html` | Deobfuscated + Reconstructed | `src/pages/OpenTicketPage.jsx` |
+| `tokens-8kiGhzpe.js` | 32 KB | `tokens.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
+| `new-ticket-BOau84yt.js` | 43 KB | `new-ticket.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
+| `pnr-ai-BZ7Hy7OG.js` | 157 KB | `pnr-ai.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
+| `mini-DgjoUSrK.js` | 178 KB | `mini.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
 
 ## 4. Binaries, Models, Assets & Datasets
 

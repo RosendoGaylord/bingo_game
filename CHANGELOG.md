@@ -1,5 +1,12 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — Recovery First Completion: 18 Reconstructed Modules, `f(I)` Restored & `main.jsc` Analysis (`recovery/source-reconstruction`, 2026-12-24)
+- Restored original clock-offset helper `f(I)` verbatim as `adjustBookingClock` in `src/shared/utils.js` (unit-tested) and restored its call sites in `src/components/BookedCard.jsx` and `src/pages/PnrPage.jsx`.
+- Reconstructed 9 more renderer modules into `src/` (now **18 of 22** deobfuscated renderer bundles reconstructed): `BrowserIcons`, `DailyPassModal`, `NewsPage`, `OpenTicketPage`, `PaymentPage`, `ProfilePage`, `ProxyPage`, `ToolbarPage`, `TransferPage`.
+- Added `docs/MAIN_JSC_ANALYSIS.md` documenting Bytenode V8 bytecode limitations and reconstruction options.
+- Added `docs/LARGE_BUNDLES_MAP.md` cataloging the 4 remaining large deobfuscated reference bundles (`tokens`, `new-ticket`, `pnr-ai`, `mini`).
+- Expanded `tests/verify_recovery.mjs` and regenerated `SHA256SUMS`.
+
 ## `7.0.2` — Complete Inventory & Additional Reconstructed Modules (`recovery/source-reconstruction`, 2026-12-24)
 - Added `docs/COMPLETE_INVENTORY.md` cataloging every original module, binary, asset, npm/`.NET` dependency, IPC domain (41 domains / 182 channels), and unresolved startup/runtime impact.
 - Reconstructed 6 additional modules under `src/` from `recovery/deobfuscated/`: `src/shared/community.js`, `src/components/BookedCard.jsx`, `src/pages/HistoryPage.jsx`, `src/pages/LicensePage.jsx`, `src/pages/PnrPage.jsx`, `src/pages/PremiumPassPage.jsx`.
