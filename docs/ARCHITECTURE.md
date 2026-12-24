@@ -42,8 +42,8 @@ Bingo.exe (Electron main runtime, 180.9 MB)
 These components are **NOT** reconstructed as clean-room replacements without original source, and nothing has been silently removed or disabled:
 - **Main Process (`electron/main.jsc`, `12.97 MB`)**: Compiled Bytenode V8 bytecode. Holds IPC handlers for booking execution, licensing, vault encryption, browser automation, and Freecharge/bank integrations.
 - **Authentication & Vault**: `license:*`, `vault:*`, `tokens:*`, `freecharge:*` IPC channels; `electron/vault.html` preserved.
-- **CAPTCHA Models**: Tesseract (`eng.traineddata`, `15.4 MB`) and Darknet/YOLO recognition weights (`recognition.{cfg,names,weights}`, `13.9 MB`) — binary assets only (excluded from Git; hashes in `recovery/inventory/ALL_FILES_SHA256.txt`).
-- **Anti-Bot / TLS / Browser Engines**: Native Windows DLLs `tls-client-windows-{32,64,64-1.16.0}.dll` (~74 MB), `camoufox-js`, `playwright-camoufox`, `rebrowser-puppeteer-core`, `koffi`, and `.NET 8.0.34 Cleaner`.
+- **CAPTCHA Models**: Tesseract (`captcha/models/eng.traineddata`, `15.4 MB`) and Darknet/YOLO recognition weights (`captcha/models/recognition.{cfg,names,weights}`, `13.9 MB`) — **included in Git** and hash-verified against `recovery/inventory/ALL_FILES_SHA256.txt`.
+- **Anti-Bot / TLS / Browser Engines**: Native Windows DLLs `assets/tls/tls-client-windows-{32,64,64-1.16.0}.dll` (~74 MB) and `.NET 8.0.34 Cleaner` (`assets/cleaner/`, `200` files, ~267 MB) — **included in Git**; npm packages `camoufox-js`, `playwright-camoufox`, `rebrowser-puppeteer-core`, `koffi` declared in `package.json`.
 
 ## 4. Build Feasibility Assessment
 - **Clean-room Renderer / Shared Modules**: Feasible — all 23 obfuscated JS files (`preload.js` + 22 renderer chunks) deobfuscated cleanly to readable JS/JSX, and all HTML/CSS/fonts/images/data files are intact.

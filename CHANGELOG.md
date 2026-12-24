@@ -1,5 +1,12 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — Add Binary Assets: TLS DLLs, CAPTCHA Models & `.NET 8.0.34 Cleaner` (`recovery/source-reconstruction`, 2026-12-24)
+- Added `assets/tls/tls-client-windows-{32,64,64-1.16.0}.dll` (3 files, ~74 MB), verified against `recovery/inventory/ALL_FILES_SHA256.txt`.
+- Added `captcha/models/{eng.traineddata,recognition.cfg,recognition.names,recognition.weights}` (4 files, ~29 MB), verified against `ALL_FILES_SHA256.txt`.
+- Added `assets/cleaner/` (`.NET 8.0.34 Cleaner`, 200 files, ~267 MB).
+- Confirmed `license:*`, `vault:*`, `tokens:*`, `freecharge:*` IPC channels remain intact in `recovery/deobfuscated/electron/preload.js`, `recovery/obfuscated/electron/preload.js`, and `docs/IPC_CONTRACT.md`.
+- Updated `.gitignore`, `tests/verify_recovery.mjs`, `SHA256SUMS`, and recovery documentation.
+
 ## `7.0.2` — Deobfuscation, IPC Contract & Reconstructed Modules (`recovery/source-reconstruction`, 2026-12-24)
 - Deobfuscated all **23/23** obfuscated JS files (`electron/preload.js` + 22 `dist-renderer/assets/*.js` bundles) into `recovery/deobfuscated/` via `webcrack` (`0` secret hits).
 - Added `docs/IPC_CONTRACT.md` mapping all **`182` IPC channels across `41` domains** exposed on `window.api`.

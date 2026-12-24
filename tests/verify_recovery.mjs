@@ -161,6 +161,17 @@ test('reconstructed src/shared/utils.js helpers work correctly', () => {
   assert.equal(utils.formatIstTimestamp('nope'), '');
 });
 
+test('binary assets (TLS DLLs, CAPTCHA models, .NET 8.0.34 Cleaner) exist', () => {
+  const tlsFiles = fs.readdirSync(path.join(ROOT, 'assets', 'tls')).filter((f) => f.endsWith('.dll'));
+  assert.equal(tlsFiles.length, 3, `Expected 3 TLS DLLs, got ${tlsFiles.length}`);
+  const modelFiles = fs.readdirSync(path.join(ROOT, 'captcha', 'models'));
+  assert.equal(modelFiles.length, 4, `Expected 4 CAPTCHA model files, got ${modelFiles.length}`);
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'cleaner', 'Cleaner.exe')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'cleaner', 'Cleaner.dll')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'cleaner', 'CacheCleaner.exe')));
+  console.log(`  tls=${tlsFiles.length} DLLs, captcha_models=${modelFiles.length} files, cleaner=present`);
+});
+
 test('SHA256SUMS matches all committed recovery files', () => {
   const sumsPath = path.join(ROOT, 'SHA256SUMS');
   if (!fs.existsSync(sumsPath)) {

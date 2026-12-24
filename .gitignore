@@ -4,9 +4,16 @@ out/
 build/
 .env
 *.exe
+!assets/cleaner/**/*.exe
+!assets/cleaner/*.exe
 *.dll
+!assets/tls/*.dll
+!assets/cleaner/**/*.dll
+!assets/cleaner/*.dll
 *.asar
 *.jsc
 *.traineddata
+!captcha/models/*.traineddata
 *.weights
+!captcha/models/*.weights
 *.log

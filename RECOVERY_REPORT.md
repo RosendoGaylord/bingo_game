@@ -36,9 +36,9 @@
 | `src/shared/utils.js`, `src/components/{ConfirmModal,Toast}.jsx` | **Reconstructed (Clean ESM/JSX)** | 3 files | Reconstructed from deobfuscated bundles; `utils.js` unit-tested (helper `f(I)` intentionally omitted — see `KNOWN_ISSUES.md`) |
 | `docs/ARCHITECTURE.md`, `docs/IPC_CONTRACT.md` | **Documented** | 2 files | Process architecture, page/bundle table, security/native limitations, and full `182`-channel IPC contract |
 | `electron/main.jsc` | **Unrecoverable to Source** | `12,972,608` B | Compiled Bytenode V8 bytecode (`magic: 3a06dec0`); excluded from Git; hash recorded in `recovery/inventory/ALL_FILES_SHA256.txt` |
-| `assets/tls/tls-client-windows-*.dll` | **Binary Only (Excluded)** | 3 DLLs (`~74 MB`) | Native Windows DLLs; hashes recorded in inventory |
-| `captcha/models/*` | **Binary/Model Only (Excluded)** | 4 files (`~29 MB`) | `eng.traineddata`, `recognition.{cfg,names,weights}`; hashes recorded in inventory |
-| `.NET 8.0.34 Cleaner` runtime | **Binary Only (Excluded)** | runtime bundle | Preserved in original `v7.0.2` installer |
+| `assets/tls/tls-client-windows-*.dll` | **Binary Included in Git** | 3 DLLs (`~74 MB`) | Native Windows DLLs; verified against `recovery/inventory/ALL_FILES_SHA256.txt` |
+| `captcha/models/*` | **Models Included in Git** | 4 files (`~29 MB`) | `eng.traineddata`, `recognition.{cfg,names,weights}`; verified against `ALL_FILES_SHA256.txt` |
+| `assets/cleaner/*` (`.NET 8.0.34 Cleaner`) | **Binary Included in Git** | 200 files (`~267 MB`) | Includes `CacheCleaner.exe`, `Cleaner.exe`, `Cleaner.dll`, and `.NET 8.0.34` runtime DLLs |
 
 ## 4. Secret / Credential Scan
 - Scanned all extracted text files (`js`, `mjs`, `cjs`, `json`, `html`, `css`, `yml`, `txt`, `svg`, `cfg`, `names`) and all 23 deobfuscated JS files for OpenAI, Anthropic, Google, GitHub, AWS keys, and PEM private keys.
