@@ -214,6 +214,22 @@ export function createMockApi() {
     pnrAi: {
       open: () => console.info('[mockApi.pnrAi.open]'),
       close: () => console.info('[mockApi.pnrAi.close]'),
+      credits: async () => ({ enabled: true, is_premium: false, remaining: 5 }),
+      chat: async () => ({ ok: true, reply: 'Offline mock PNR AI — live AI requires main.jsc backend.', remaining: 5 }),
+      parse: async () => ({ ok: false, error: 'Offline mock mode — parser requires main.jsc.' }),
+      agent: async () => ({ ok: false, error: 'Offline mock mode.' }),
+      interpret: async () => ({ ok: false, error: 'Offline mock mode.' }),
+      openTicketPdf: async () => ({ ok: false, error: 'Offline mock mode.' }),
+    },
+    mini: {
+      getTicket: async () => ({ ticket: SAMPLE_TICKETS[0], slot: 1 }),
+      closeMe: () => console.info('[mockApi.mini.closeMe]'),
+      setIrctc: async () => ({ ok: true }),
+      pair: async () => ({ ok: false, error: 'Offline mock mode.' }),
+      onAccountsInUse: noopUnsub,
+      onPreviewBooked: noopUnsub,
+      onPreviewGateway: noopUnsub,
+      onSibling: noopUnsub,
     },
     tokens: {
       status: async () => ({ exists: false, tokenCount: 0, ageMs: 0 }),
@@ -229,6 +245,7 @@ export function createMockApi() {
       onSetTab: noopUnsub,
     },
     app: {
+      start: async () => ({ ok: false, error: 'Offline mock mode.' }),
       pairStatus: async () => ({ ok: true, devices: [] }),
       pairInfo: async () => ({ ok: false }),
       onPairEvent: noopUnsub,
@@ -240,11 +257,25 @@ export function createMockApi() {
     booking: {
       onEvent: noopUnsub,
       start: async () => ({ ok: false, error: 'Offline mock mode.' }),
+      stop: async () => ({ ok: true }),
+      cancelQr: () => {},
+      chooseGateway: () => {},
+      confirmDate: () => {},
+      confirmFare: () => {},
+      confirmPairQr: () => {},
+      manualLoginDone: () => {},
+      resendOtp: () => {},
+      submitCaptcha: () => {},
       web2WarmupStatus: async () => ({ done: false }),
     },
     bridge: {
+      state: async () => ({ connected: false }),
       onEvent: noopUnsub,
     },
+    web3: { profileExists: async () => false },
+    web5: { profileExists: async () => false },
+    web6: { profileExists: async () => false, download: async () => ({ ok: false }) },
+    web7: { profileExists: async () => false },
     newTicket: {
       getEditTarget: async () => null,
       saved: () => console.info('[mockApi.newTicket.saved]'),
@@ -264,6 +295,9 @@ export function createMockApi() {
           classes: ['1A', '2A', '3A'],
         },
       ],
+      byNumber: async () => null,
+      route: async () => [],
+      runDays: async () => '1111111',
       catalogSearch: async (q) =>
         String(q || '').trim().length >= 2
           ? [{ number: '12952', name: 'MUMBAI RAJDHANI (MOCK)', label: 'MUMBAI RAJDHANI (MOCK) (12952)' }]

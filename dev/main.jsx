@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { installMockApi } from '@src/dev/mockApi.js';
 import HistoryPage from '@src/pages/HistoryPage.jsx';
 import LicensePage from '@src/pages/LicensePage.jsx';
+import MiniPage from '@src/pages/MiniPage.jsx';
 import NewTicketPage from '@src/pages/NewTicketPage.jsx';
 import NewsPage from '@src/pages/NewsPage.jsx';
 import OpenTicketPage from '@src/pages/OpenTicketPage.jsx';
 import PaymentPage from '@src/pages/PaymentPage.jsx';
+import PnrAiPage from '@src/pages/PnrAiPage.jsx';
 import PnrPage from '@src/pages/PnrPage.jsx';
 import PremiumPassPage from '@src/pages/PremiumPassPage.jsx';
 import ProfilePage from '@src/pages/ProfilePage.jsx';
@@ -22,6 +24,7 @@ const PAGES = [
   ['toolbar', 'Toolbar', () => <ToolbarPage />],
   ['open-ticket', 'Tickets', () => <OpenTicketPage />],
   ['new-ticket', 'New Ticket', () => <NewTicketPage />],
+  ['mini', 'Mini Booking', () => <MiniPage />],
   ['payment', 'Payment', () => <PaymentPage />],
   ['profile', 'Profile', () => <ProfilePage />],
   ['proxy', 'Proxies', () => <ProxyPage />],
@@ -29,6 +32,7 @@ const PAGES = [
   ['tokens', 'Tokens', () => <TokensPage />],
   ['transfer', 'Transfer', () => <TransferPage />],
   ['pnr', 'PNR', () => <PnrPage />],
+  ['pnr-ai', 'PNR AI', () => <PnrAiPage />],
   ['news', 'News', () => <NewsPage />],
   ['license', 'License', () => <LicensePage />],
   ['premium-pass', 'Premium Pass', () => <PremiumPassPage DailyPassModal={DailyPassModal} />],

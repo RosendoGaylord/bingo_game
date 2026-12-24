@@ -1,5 +1,10 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — `PnrAiPage` & `MiniPage` Reconstruction (22/22 Bundles), 15/15 Browser Check & Backend Inventory (`recovery/source-reconstruction`, 2026-12-24)
+- Decomposed and reconstructed both remaining large bundles (`pnr-ai-BZ7Hy7OG.js` and `mini-DgjoUSrK.js`) into `src/shared/pnrAiHelpers.js`, `src/components/PnrAiWidgets.jsx`, `src/pages/PnrAiPage.jsx`, `src/shared/miniHelpers.js`, and `src/pages/MiniPage.jsx` (**22 of 22** non-runtime renderer bundles reconstructed; **26** clean `src/` modules total).
+- Integrated `PnrAiPage` and `MiniPage` into `dev/` (`dev/index.html`, `dev/main.jsx`, `src/dev/mockApi.js`), verified Vite production build (`54 modules transformed`, `597.75 kB` / `177.66 kB` gzip, `0` errors), and verified all **15/15** pages in headless Google Chrome (`0` HTTP >=400 errors, `0` console errors, `0` page exceptions, `0` broken images).
+- Added `docs/BACKEND_RECONSTRUCTION_INVENTORY.md` distinguishing recovered backend contracts/assets/helpers from unresolved logic inside `electron/main.jsc` and detailing Windows packaging prerequisites.
+
 ## `7.0.2` — `NewTicketPage` Reconstruction, 13/13 Headless Browser Verification & Packaging Readiness (`recovery/source-reconstruction`, 2026-12-24)
 - Reconstructed `new-ticket-BOau84yt.js` (`1,097` lines) into `src/pages/NewTicketPage.jsx` (**20 of 22** renderer bundles reconstructed; **21** clean `src/` modules total), wired `new-ticket-VZc4USsh.css` into `dev/index.html`, and added `newTicket`/`trains` synthetic mock IPC endpoints to `src/dev/mockApi.js`.
 - Verified Vite production build (`48 modules transformed`, `427.30 kB` / `126.96 kB gzip`, `0` errors) and verified all **13/13** reconstructed pages in headless Google Chrome (`vite preview` + CDP) with **0 HTTP >=400 errors** (including `rajdhani-600.woff2` returning `200 OK`), **0 console errors**, **0 page exceptions**, and **0 broken images**.

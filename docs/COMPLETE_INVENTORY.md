@@ -60,8 +60,8 @@ All HTML entrypoints (`15` files under `dist-renderer/*.html`), stylesheets (`di
 | `open-ticket-BW2IrsRb.js` | 30 KB | `open-ticket.html` | Deobfuscated + Reconstructed | `src/pages/OpenTicketPage.jsx` |
 | `tokens-8kiGhzpe.js` | 32 KB | `tokens.html` | Deobfuscated + Reconstructed | `src/pages/TokensPage.jsx` |
 | `new-ticket-BOau84yt.js` | 43 KB | `new-ticket.html` | Deobfuscated + Reconstructed | `src/pages/NewTicketPage.jsx` + `src/components/StationAutocomplete.jsx` |
-| `pnr-ai-BZ7Hy7OG.js` | 157 KB | `pnr-ai.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
-| `mini-DgjoUSrK.js` | 178 KB | `mini.html` | Deobfuscated (Reference) | See `docs/LARGE_BUNDLES_MAP.md` |
+| `pnr-ai-BZ7Hy7OG.js` | 157 KB | `pnr-ai.html` | Deobfuscated + Reconstructed | `src/pages/PnrAiPage.jsx` + `src/components/PnrAiWidgets.jsx` + `src/shared/pnrAiHelpers.js` |
+| `mini-DgjoUSrK.js` | 178 KB | `mini.html` | Deobfuscated + Reconstructed | `src/pages/MiniPage.jsx` + `src/shared/miniHelpers.js` (`rrweb` embed omitted) |
 
 ## 4. Binaries, Models, Assets & Datasets
 

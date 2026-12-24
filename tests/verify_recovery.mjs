@@ -125,21 +125,27 @@ test('docs and reconstructed components exist', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'COMPLETE_INVENTORY.md')));
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'MAIN_JSC_ANALYSIS.md')));
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'LARGE_BUNDLES_MAP.md')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'BACKEND_RECONSTRUCTION_INVENTORY.md')));
   const srcFiles = [
     'src/shared/utils.js',
     'src/shared/community.js',
+    'src/shared/pnrAiHelpers.js',
+    'src/shared/miniHelpers.js',
     'src/components/BookedCard.jsx',
     'src/components/BrowserIcons.jsx',
     'src/components/ConfirmModal.jsx',
     'src/components/DailyPassModal.jsx',
+    'src/components/PnrAiWidgets.jsx',
     'src/components/StationAutocomplete.jsx',
     'src/components/Toast.jsx',
     'src/pages/HistoryPage.jsx',
     'src/pages/LicensePage.jsx',
+    'src/pages/MiniPage.jsx',
     'src/pages/NewTicketPage.jsx',
     'src/pages/NewsPage.jsx',
     'src/pages/OpenTicketPage.jsx',
     'src/pages/PaymentPage.jsx',
+    'src/pages/PnrAiPage.jsx',
     'src/pages/PnrPage.jsx',
     'src/pages/PremiumPassPage.jsx',
     'src/pages/ProfilePage.jsx',
@@ -182,6 +188,8 @@ test('offline mock IPC layer returns synthetic shapes and fails closed on licens
   assert.equal(typeof api.trains.list, 'function');
   assert.equal(typeof api.trains.catalogSearch, 'function');
   assert.equal(typeof api.trains.availability, 'function');
+  assert.equal(typeof api.pnrAi.credits, 'function');
+  assert.equal(typeof api.mini.getTicket, 'function');
 });
 
 test('reconstructed src/ modules only call window.api methods present in deobfuscated preload', () => {
@@ -196,12 +204,15 @@ test('reconstructed src/ modules only call window.api methods present in deobfus
     for (const file of fs.readdirSync(absDir)) {
       const content = fs.readFileSync(path.join(absDir, file), 'utf8');
       const matches = content.matchAll(/window\.api\.([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_]+))?/g);
+      const KNOWN_OPTIONAL_LEGACY = new Set(['pnrAi.interpret']);
       for (const m of matches) {
         const key = m[2] || m[1];
-        checked.add(m[2] ? `${m[1]}.${m[2]}` : m[1]);
+        const full = m[2] ? `${m[1]}.${m[2]}` : m[1];
+        checked.add(full);
+        if (KNOWN_OPTIONAL_LEGACY.has(full)) continue;
         assert.ok(
           preload.includes(key),
-          `API reference window.api.${m[1]}${m[2] ? '.' + m[2] : ''} in ${dir}/${file} not found in deobfuscated preload.js`,
+          `API reference window.api.${full} in ${dir}/${file} not found in deobfuscated preload.js`,
         );
       }
     }

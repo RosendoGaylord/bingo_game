@@ -8,8 +8,8 @@ All 4 bundles below are preserved verbatim (both original obfuscated under `reco
 |---|---:|---:|---|---|---:|---:|---|
 | `tokens-8kiGhzpe.js` | 573 | 32,140 | `tokens.html` | `jsx-runtime`, `utils`, `ConfirmModal`, `Toast` | 30 | 2 | **Reconstructed** → `src/pages/TokensPage.jsx` |
 | `new-ticket-BOau84yt.js` | 1,097 | 43,011 | `new-ticket.html` | `jsx-runtime`, `utils`, `ConfirmModal`, `Toast` | 16 | 17 | **Reconstructed** → `src/pages/NewTicketPage.jsx` + `src/components/StationAutocomplete.jsx` |
-| `pnr-ai-BZ7Hy7OG.js` | 4,953 | 159,879 | `pnr-ai.html` | `jsx-runtime`, `community`, `BookedCard`, `DailyPassModal` | 63 | 40 | **Deobfuscated (Reference)** |
-| `mini-DgjoUSrK.js` | 5,905 | 181,567 | `mini.html` | `jsx-runtime`, `BrowserIcons`, `utils`, `Toast`, `BookedCard` | 42 | 115 | **Deobfuscated (Reference)** |
+| `pnr-ai-BZ7Hy7OG.js` | 4,953 | 159,879 | `pnr-ai.html` | `jsx-runtime`, `community`, `BookedCard`, `DailyPassModal` | 63 | 40 | **Reconstructed** → `src/pages/PnrAiPage.jsx` + `src/components/PnrAiWidgets.jsx` + `src/shared/pnrAiHelpers.js` |
+| `mini-DgjoUSrK.js` | 5,905 | 181,567 | `mini.html` | `jsx-runtime`, `BrowserIcons`, `utils`, `Toast`, `BookedCard` | 42 | 115 | **Reconstructed** → `src/pages/MiniPage.jsx` + `src/shared/miniHelpers.js` |
 
 ## Exact `window.api` Dependencies
 
@@ -64,5 +64,5 @@ All 4 bundles below are preserved verbatim (both original obfuscated under `reco
 - Top-level: `settings` (object ref), `showDialog`
 
 ## Reconstruction Rationale
-- `tokens-8kiGhzpe.js` (`573` lines) and `new-ticket-BOau84yt.js` (`1,097` lines) have been cleanly reconstructed to `src/pages/TokensPage.jsx`, `src/pages/NewTicketPage.jsx`, and `src/components/StationAutocomplete.jsx` (bringing reconstructed renderer coverage to **20 of 22** deobfuscated bundles).
-- The remaining 2 multi-component bundles (`pnr-ai-BZ7Hy7OG.js` and `mini-DgjoUSrK.js` — `10,858` total lines) remain intact and readable in `recovery/deobfuscated/dist-renderer/assets/` pending dedicated split passes once an interactive UI test harness or clean-room main process is available.
+- All 4 large bundles (`tokens`, `new-ticket`, `pnr-ai`, `mini`) have now been decomposed and reconstructed into `src/` (bringing reconstructed renderer coverage to **22 of 22** non-runtime renderer bundles, `26` clean `src/` modules).
+- Note: `mini-DgjoUSrK.js` lines 1–3775 contained the bundled `rrweb` session-recording library (`isRecordingEnabled()` returns `false`); the `window.api.sessionRecording?.upload?.(...)` hook is preserved in `src/shared/miniHelpers.js` without bundling `rrweb` into the offline harness.
