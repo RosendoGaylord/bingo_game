@@ -237,7 +237,7 @@ try {
 
     assert.equal(boot.relaunched, false);
     assert.ok(createdWindows.length >= 1, 'Expected main window to be opened on ready');
-    assert.match(createdWindows[0].loadedFiles[0].replace(/\\/g, '/'), /dist-renderer\/open-ticket\.html$/);
+    assert.match(createdWindows[0].loadedFiles[0].replace(/\\/g, '/'), /(out\/renderer-prod\/index\.html|dist-renderer\/open-ticket\.html)$/);
     assert.ok(fs.existsSync(boot.logger.logFile), 'Expected persistent startup.log under userData');
     assert.ok(boot.ipcSummary.totalHandlers >= 150, `Expected >= 150 IPC handlers, got ${boot.ipcSummary.totalHandlers}`);
 

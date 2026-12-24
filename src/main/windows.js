@@ -19,11 +19,15 @@ function resolveLayoutPreloadPath(rootDir) {
 }
 
 function resolveRendererHtml(rootDir, pageName) {
+  const prodIndex = path.join(rootDir, 'out', 'renderer-prod', 'index.html');
+  if (fs.existsSync(prodIndex)) {
+    return { file: prodIndex, query: { page: pageName } };
+  }
   const distCandidate = path.join(rootDir, 'dist-renderer', `${pageName}.html`);
-  if (fs.existsSync(distCandidate)) return distCandidate;
+  if (fs.existsSync(distCandidate)) return { file: distCandidate, query: null };
   const fallback = path.join(rootDir, 'dist-renderer', 'open-ticket.html');
-  if (fs.existsSync(fallback)) return fallback;
-  return path.join(rootDir, 'dev', 'index.html');
+  if (fs.existsSync(fallback)) return { file: fallback, query: null };
+  return { file: path.join(rootDir, 'dev', 'index.html'), query: null };
 }
 
 function createWindowManager({
@@ -125,12 +129,17 @@ function createWindowManager({
       return existing;
     }
 
-    const targetFile = resolveRendererHtml(rootDir, pageName);
+    const resolved = resolveRendererHtml(rootDir, pageName);
+    const targetFile = resolved.file;
+    const mergedQuery = resolved.query || options.query
+      ? { ...(resolved.query || {}), ...(options.query || {}) }
+      : undefined;
     if (logger) {
       logger.info('windowManager.openWindow', {
         key,
         pageName,
         targetFile,
+        query: mergedQuery || null,
         targetExists: fs.existsSync(targetFile),
       });
     }
@@ -165,7 +174,7 @@ function createWindowManager({
 
     if (typeof win.loadFile === 'function') {
       Promise.resolve(
-        win.loadFile(targetFile, options.query ? { query: options.query } : undefined),
+        win.loadFile(targetFile, mergedQuery ? { query: mergedQuery } : undefined),
       ).catch((err) => {
         if (logger) {
           logger.error('window.loadFile.rejected', {

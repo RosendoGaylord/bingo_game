@@ -37,15 +37,19 @@ jobs:
           node tests/verify_backend.mjs | Tee-Object -FilePath build-artifacts/verify_backend.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Build Vite renderer harness
+      - name: Build production Electron renderer and verify packaged assets
         shell: pwsh
         run: |
           Push-Location dev
           npm ci
-          npm run build | Tee-Object -FilePath ../build-artifacts/vite-build.log
+          npm run build | Tee-Object -FilePath ../build-artifacts/vite-dev-build.log
+          if ($LASTEXITCODE -ne 0) { Pop-Location; exit $LASTEXITCODE }
+          npm run build:prod | Tee-Object -FilePath ../build-artifacts/vite-prod-build.log
           $code = $LASTEXITCODE
           Pop-Location
           if ($code -ne 0) { exit $code }
+          node tests/verify_packaged_assets.mjs | Tee-Object -FilePath build-artifacts/verify_packaged_assets.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Stage clean-room Electron shell build directory
         shell: pwsh
@@ -64,7 +68,8 @@ jobs:
           Copy-Item electron/camoufox-esm.js "$stage/electron/"
           New-Item -ItemType Directory -Force -Path "$stage/recovery/deobfuscated/electron" | Out-Null
           Copy-Item recovery/deobfuscated/electron/preload.js "$stage/recovery/deobfuscated/electron/preload.js"
-          Copy-Item -Recurse dist-renderer "$stage/dist-renderer"
+          New-Item -ItemType Directory -Force -Path "$stage/out" | Out-Null
+          Copy-Item -Recurse out/renderer-prod "$stage/out/renderer-prod"
           New-Item -ItemType Directory -Force -Path "$stage/data" | Out-Null
           Copy-Item data/stations.json "$stage/data/"
           Copy-Item data/trains.json "$stage/data/"
@@ -82,7 +87,7 @@ jobs:
           Pop-Location
           if ($code -ne 0) { exit $code }
 
-      - name: Run packaged Electron launch smoke test (Windows)
+      - name: Run packaged Electron UI render & screenshot smoke test (Windows)
         shell: pwsh
         run: |
           $exe = Join-Path $PWD "shell-stage/dist/win-unpacked/Bingo Game (Incomplete Shell).exe"
@@ -96,7 +101,8 @@ jobs:
 
           $resultFile = Join-Path $userData "logs/smoke-result.json"
           $logFile = Join-Path $userData "logs/startup.log"
-          $deadline = (Get-Date).AddSeconds(35)
+          $shotFile = Join-Path $userData "logs/smoke-screenshot.png"
+          $deadline = (Get-Date).AddSeconds(40)
           while (-not (Test-Path $resultFile) -and (Get-Date) -lt $deadline) {
             Start-Sleep -Milliseconds 500
           }
@@ -107,6 +113,9 @@ jobs:
             Write-Host "=== startup.log ==="
             Get-Content $logFile
           }
+          if (Test-Path $shotFile) {
+            Copy-Item $shotFile "build-artifacts/smoke-screenshot.png"
+          }
           if (-not (Test-Path $resultFile)) {
             throw "Packaged Electron smoke test timed out without writing smoke-result.json"
           }
@@ -114,8 +123,8 @@ jobs:
           Write-Host "=== smoke-result.json ==="
           $res = Get-Content $resultFile -Raw | ConvertFrom-Json
           Get-Content $resultFile
-          if (-not $res.ok -or $res.windowCount -lt 1) {
-            throw "Packaged Electron smoke test failed: ok=$($res.ok), windowCount=$($res.windowCount)"
+          if (-not $res.ok -or $res.windowCount -lt 1 -or $res.rootHtmlLength -lt 1) {
+            throw "Packaged Electron UI smoke test failed: ok=$($res.ok), windowCount=$($res.windowCount), rootHtmlLength=$($res.rootHtmlLength)"
           }
 
       - name: Collect shell artifacts and SHA-256 checksums

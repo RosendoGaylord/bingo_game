@@ -147,15 +147,32 @@ function bootstrapMain({
 
       if (process.env.BINGO_SMOKE_TEST === '1' && mainWin && mainWin.webContents) {
         let settled = false;
+        const consoleErrors = [];
+        const failedResources = [];
+
+        mainWin.webContents.on('console-message', (_ev, level, message, line, sourceId) => {
+          if (level >= 2 || /ERR_FILE_NOT_FOUND|Failed to load/i.test(String(message))) {
+            consoleErrors.push({ level, message, line, sourceId });
+          }
+        });
+        if (mainWin.webContents.session?.webRequest?.onErrorOccurred) {
+          mainWin.webContents.session.webRequest.onErrorOccurred((details) => {
+            failedResources.push({ url: details.url, error: details.error });
+          });
+        }
+
         const finishSmoke = (ok, extra = {}) => {
           if (settled) return;
           settled = true;
+          const destroyed = typeof mainWin.isDestroyed === 'function' ? mainWin.isDestroyed() : false;
           const result = {
             ok,
             windowCount: windowManager.windows.size,
-            isVisible: typeof mainWin.isVisible === 'function' ? mainWin.isVisible() : null,
-            title: typeof mainWin.getTitle === 'function' ? mainWin.getTitle() : null,
-            loadedURL: typeof mainWin.webContents.getURL === 'function' ? mainWin.webContents.getURL() : null,
+            isVisible: !destroyed && typeof mainWin.isVisible === 'function' ? mainWin.isVisible() : null,
+            title: !destroyed && typeof mainWin.getTitle === 'function' ? mainWin.getTitle() : null,
+            loadedURL: !destroyed && typeof mainWin.webContents.getURL === 'function' ? mainWin.webContents.getURL() : null,
+            consoleErrors,
+            failedResources,
             ...extra,
           };
           logger.info('smokeTest.result', result);
@@ -163,8 +180,33 @@ function bootstrapMain({
           if (typeof app.exit === 'function') app.exit(ok ? 0 : 1);
         };
 
-        mainWin.webContents.on('did-finish-load', () => {
-          setTimeout(() => finishSmoke(true), 500);
+        mainWin.webContents.on('did-finish-load', async () => {
+          try {
+            let domInfo = { rootHtmlLength: 0, bodyTextLength: 0 };
+            for (let i = 0; i < 20; i++) {
+              if (mainWin.isDestroyed()) break;
+              domInfo = await mainWin.webContents.executeJavaScript(`(() => {
+                const root = document.getElementById('root');
+                return {
+                  rootHtmlLength: root ? root.innerHTML.trim().length : 0,
+                  bodyTextLength: document.body ? document.body.innerText.trim().length : 0,
+                };
+              })()`);
+              if (domInfo.rootHtmlLength > 0 && domInfo.bodyTextLength > 0) break;
+              await new Promise((r) => setTimeout(r, 250));
+            }
+            let screenshotFile = null;
+            if (!mainWin.isDestroyed() && typeof mainWin.webContents.capturePage === 'function') {
+              const img = await mainWin.webContents.capturePage();
+              screenshotFile = path.join(userDataDir, 'logs', 'smoke-screenshot.png');
+              fs.mkdirSync(path.dirname(screenshotFile), { recursive: true });
+              fs.writeFileSync(screenshotFile, img.toPNG());
+            }
+            const ok = domInfo.rootHtmlLength > 0 && domInfo.bodyTextLength > 0 && consoleErrors.length === 0 && failedResources.length === 0;
+            finishSmoke(ok, { ...domInfo, screenshotFile });
+          } catch (err) {
+            finishSmoke(false, { error: err?.message || String(err) });
+          }
         });
         mainWin.webContents.on('did-fail-load', (_ev, code, desc, url) => {
           finishSmoke(false, { failLoad: { code, desc, url } });
@@ -172,7 +214,7 @@ function bootstrapMain({
         mainWin.webContents.on('render-process-gone', (_ev, details) => {
           finishSmoke(false, { renderProcessGone: details });
         });
-        setTimeout(() => finishSmoke(false, { error: 'Smoke test timed out after 20s' }), 20000);
+        setTimeout(() => finishSmoke(false, { error: 'Smoke test timed out after 25s' }), 25000);
       }
     }).catch((err) => {
       logger.error('app.whenReady.error', {

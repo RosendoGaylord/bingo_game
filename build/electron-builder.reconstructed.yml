@@ -14,7 +14,7 @@ files:
   - "electron/layout-preload.js"
   - "electron/camoufox-esm.js"
   - "recovery/deobfuscated/electron/preload.js"
-  - "dist-renderer/**/*"
+  - "out/renderer-prod/**/*"
   - "data/stations.json"
   - "data/trains.json"
   - "package.json"
