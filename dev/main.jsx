@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { installMockApi } from '@src/dev/mockApi.js';
 import HistoryPage from '@src/pages/HistoryPage.jsx';
 import LicensePage from '@src/pages/LicensePage.jsx';
+import NewTicketPage from '@src/pages/NewTicketPage.jsx';
 import NewsPage from '@src/pages/NewsPage.jsx';
 import OpenTicketPage from '@src/pages/OpenTicketPage.jsx';
 import PaymentPage from '@src/pages/PaymentPage.jsx';
@@ -20,6 +21,7 @@ installMockApi();
 const PAGES = [
   ['toolbar', 'Toolbar', () => <ToolbarPage />],
   ['open-ticket', 'Tickets', () => <OpenTicketPage />],
+  ['new-ticket', 'New Ticket', () => <NewTicketPage />],
   ['payment', 'Payment', () => <PaymentPage />],
   ['profile', 'Profile', () => <ProfilePage />],
   ['proxy', 'Proxies', () => <ProxyPage />],

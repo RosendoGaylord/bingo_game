@@ -1,5 +1,10 @@
 # Changelog — Bingo Game (`bingo-train-booker`)
 
+## `7.0.2` — `NewTicketPage` Reconstruction, 13/13 Headless Browser Verification & Packaging Readiness (`recovery/source-reconstruction`, 2026-12-24)
+- Reconstructed `new-ticket-BOau84yt.js` (`1,097` lines) into `src/pages/NewTicketPage.jsx` (**20 of 22** renderer bundles reconstructed; **21** clean `src/` modules total), wired `new-ticket-VZc4USsh.css` into `dev/index.html`, and added `newTicket`/`trains` synthetic mock IPC endpoints to `src/dev/mockApi.js`.
+- Verified Vite production build (`48 modules transformed`, `427.30 kB` / `126.96 kB gzip`, `0` errors) and verified all **13/13** reconstructed pages in headless Google Chrome (`vite preview` + CDP) with **0 HTTP >=400 errors** (including `rajdhani-600.woff2` returning `200 OK`), **0 console errors**, **0 page exceptions**, and **0 broken images**.
+- Expanded `tests/verify_recovery.mjs` (`143` distinct `window.api` references verified against `preload.js`) and documented Electron Windows packaging readiness in `docs/ARCHITECTURE.md`.
+
 ## `7.0.2` — Verified Vite Production Build, 12/12 Offline UI Check & CI Integration (`recovery/source-reconstruction`, 2026-12-24)
 - Moved Vite config to `dev/vite.config.js`, linked recovered CSS stylesheets and logo favicon in `dev/index.html`, and switched `dev/main.jsx` to a flex-column viewport shell (fixes bottom footer clipping and nested `<main>`).
 - Verified clean Vite production build (`dev/package-lock.json` committed): `46 modules transformed`, `392.40 kB` (`gzip: 116.78 kB`), `0` warnings/errors.

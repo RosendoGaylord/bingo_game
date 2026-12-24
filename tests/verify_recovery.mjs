@@ -136,6 +136,7 @@ test('docs and reconstructed components exist', () => {
     'src/components/Toast.jsx',
     'src/pages/HistoryPage.jsx',
     'src/pages/LicensePage.jsx',
+    'src/pages/NewTicketPage.jsx',
     'src/pages/NewsPage.jsx',
     'src/pages/OpenTicketPage.jsx',
     'src/pages/PaymentPage.jsx',
@@ -160,6 +161,7 @@ test('docs and reconstructed components exist', () => {
   for (const rel of devFiles) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing dev harness file: ${rel}`);
   }
+  assert.ok(fs.existsSync(path.join(ROOT, 'dist-renderer', 'assets', 'fonts', 'rajdhani-600.woff2')));
   assert.equal(COMMUNITY_LINKS.length, 4);
   console.log(`  reconstructed_src=${srcFiles.length} modules, dev_harness=${devFiles.length} files`);
 });
@@ -176,6 +178,10 @@ test('offline mock IPC layer returns synthetic shapes and fails closed on licens
   assert.equal(typeof api.tokens.status, 'function');
   assert.equal(typeof api.app.pairStatus, 'function');
   assert.equal(typeof api.settings.get, 'function');
+  assert.equal(typeof api.newTicket.getEditTarget, 'function');
+  assert.equal(typeof api.trains.list, 'function');
+  assert.equal(typeof api.trains.catalogSearch, 'function');
+  assert.equal(typeof api.trains.availability, 'function');
 });
 
 test('reconstructed src/ modules only call window.api methods present in deobfuscated preload', () => {

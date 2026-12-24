@@ -245,6 +245,35 @@ export function createMockApi() {
     bridge: {
       onEvent: noopUnsub,
     },
+    newTicket: {
+      getEditTarget: async () => null,
+      saved: () => console.info('[mockApi.newTicket.saved]'),
+      closeMe: () => console.info('[mockApi.newTicket.closeMe]'),
+    },
+    trains: {
+      list: async () => [
+        {
+          number: '12952',
+          name: 'MUMBAI RAJDHANI (MOCK)',
+          fromCode: 'NDLS',
+          toCode: 'MMCT',
+          dep: '16:55',
+          arr: '08:35',
+          duration: '15:40',
+          daysOfRun: '1111111',
+          classes: ['1A', '2A', '3A'],
+        },
+      ],
+      catalogSearch: async (q) =>
+        String(q || '').trim().length >= 2
+          ? [{ number: '12952', name: 'MUMBAI RAJDHANI (MOCK)', label: 'MUMBAI RAJDHANI (MOCK) (12952)' }]
+          : [],
+      availability: async () => ({
+        ok: true,
+        byClass: { '3A': 'AVAILABLE 0042 (MOCK)' },
+        fareByClass: { '3A': 2150 },
+      }),
+    },
     payment: { closeMe: () => {} },
     profile: { closeMe: () => {} },
     proxy: { closeMe: () => {} },

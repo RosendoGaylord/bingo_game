@@ -33,7 +33,7 @@
 | `data/stations.json`, `data/trains.json` | **Recovered (Exact)** | 2 files (`~3.0 MB`) | Valid JSON datasets |
 | `electron/preload.js` | **Deobfuscated (Readable JS)** | `32,767 -> 16,277` B | Deobfuscated cleanly via `webcrack` into `recovery/deobfuscated/electron/preload.js`; `182` IPC channels mapped in `docs/IPC_CONTRACT.md` |
 | `dist-renderer/assets/*.js` | **Deobfuscated (Readable JS/JSX)** | 22 of 23 bundles | Deobfuscated cleanly via `webcrack` into `recovery/deobfuscated/dist-renderer/assets/`; `jsx-runtime-Dt23C2TC.js` skipped (React 19 runtime) |
-| `src/shared/utils.js`, `src/components/{ConfirmModal,Toast}.jsx` | **Reconstructed (Clean ESM/JSX)** | 3 files | Reconstructed from deobfuscated bundles; `utils.js` unit-tested (helper `f(I)` intentionally omitted — see `KNOWN_ISSUES.md`) |
+| `src/shared/*`, `src/components/*`, `src/pages/*` | **Reconstructed (Clean ESM/JSX)** | 21 files | **20 of 22** renderer bundles reconstructed (`143` `window.api` calls verified against `preload.js`); `utils.js` & `f(I)` clock-offset helper unit-tested; **13/13** pages verified in headless Chrome |
 | `docs/ARCHITECTURE.md`, `docs/IPC_CONTRACT.md` | **Documented** | 2 files | Process architecture, page/bundle table, security/native limitations, and full `182`-channel IPC contract |
 | `electron/main.jsc` | **Unrecoverable to Source** | `12,972,608` B | Compiled Bytenode V8 bytecode (`magic: 3a06dec0`); excluded from Git; hash recorded in `recovery/inventory/ALL_FILES_SHA256.txt` |
 | `assets/tls/tls-client-windows-*.dll` | **Binary Included in Git** | 3 DLLs (`~74 MB`) | Native Windows DLLs; verified against `recovery/inventory/ALL_FILES_SHA256.txt` |
